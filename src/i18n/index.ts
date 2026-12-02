@@ -4,7 +4,6 @@
  * preference in the store, so it works the same in a static export and in a
  * wrapped mobile app (no locale in the URL, no server).
  */
-"use client";
 
 import { useCallback } from "react";
 import ar from "../../messages/ar.json";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { PackManifest, packBaseUrl } from "@/engine/pack";
 import { useDemo } from "@/store/demo";

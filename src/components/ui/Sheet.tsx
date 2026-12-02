@@ -17,37 +17,24 @@ interface SheetProps {
 
 /**
  * Bottom sheet on phones (swipe the handle down to close), centred dialog on
- * larger screens. Animates with transform/opacity only.
+ * larger screens. It stays in the DOM (inert while closed) so enter/exit are
+ * plain CSS transitions on transform/opacity — no mount timing to get wrong.
  */
 export function Sheet({ open, onClose, title, children, footer, wide }: SheetProps) {
   const { t } = useT();
-  const [mounted, setMounted] = useState(open);
-  const [shown, setShown] = useState(false);
   const [drag, setDrag] = useState(0);
   const startY = useRef<number | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
-
-  // Mount → next frame show (enter transition); hide → unmount after exit.
-  const [prevOpen, setPrevOpen] = useState(open);
-  if (prevOpen !== open) {
-    setPrevOpen(open);
-    if (open) setMounted(true);
-    else setShown(false);
-  }
+  const closeRef = useRef(onClose);
   useEffect(() => {
-    if (open) {
-      const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
-      return () => cancelAnimationFrame(id);
-    }
-    const tm = setTimeout(() => setMounted(false), 280);
-    return () => clearTimeout(tm);
-  }, [open]);
+    closeRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -57,13 +44,13 @@ export function Sheet({ open, onClose, title, children, footer, wide }: SheetPro
       document.body.style.overflow = overflow;
       prev?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
-  if (!mounted) return null;
+  if (typeof document === "undefined") return null;
 
   const onPointerDown = (e: React.PointerEvent) => {
     startY.current = e.clientY;
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (startY.current === null) return;
@@ -77,10 +64,19 @@ export function Sheet({ open, onClose, title, children, footer, wide }: SheetPro
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6"
+      inert={!open}
+      aria-hidden={!open}
+      style={{
+        visibility: open ? "visible" : "hidden",
+        pointerEvents: open ? "auto" : "none",
+        transition: open ? "visibility 0s" : "visibility 0s linear 320ms",
+      }}
+    >
       <div
         className="absolute inset-0 bg-ink/45 transition-opacity duration-300"
-        style={{ opacity: shown ? 1 : 0 }}
+        style={{ opacity: open ? 1 : 0 }}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -92,9 +88,8 @@ export function Sheet({ open, onClose, title, children, footer, wide }: SheetPro
         tabIndex={-1}
         className={`relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] bg-paper text-ink shadow-2xl outline-none sm:rounded-[28px] ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
         style={{
-          transform: shown ? `translateY(${drag}px)` : "translateY(105%)",
-          opacity: shown ? 1 : 0.6,
-          transition: drag ? "none" : "transform 320ms cubic-bezier(.16,1,.3,1), opacity 200ms",
+          transform: open ? `translateY(${drag}px)` : "translateY(105%)",
+          transition: drag ? "none" : "transform 320ms cubic-bezier(.16,1,.3,1)",
         }}
       >
         <div

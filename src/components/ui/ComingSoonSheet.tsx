@@ -9,10 +9,11 @@ import { Sheet } from "./Sheet";
 export function ComingSoonSheet() {
   const { t } = useT();
   const soon = useUi((s) => s.soon);
+  const open = useUi((s) => s.soonOpen);
   const close = useUi((s) => s.closeSoon);
   return (
     <Sheet
-      open={soon !== null}
+      open={open}
       onClose={close}
       title={t("soon.title")}
       footer={

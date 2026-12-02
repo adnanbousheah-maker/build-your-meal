@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export function useMedia(query: string, serverValue = false): boolean {
