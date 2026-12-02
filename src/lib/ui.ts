@@ -3,6 +3,11 @@ import { create } from "zustand";
 /** Things that are "coming soon" until their phase is built. */
 export type SoonKey = "customer" | "kitchen" | "training" | "dashboard" | "tour";
 
+/** Modes that are built: their route. The rest open the "coming soon" sheet. */
+export const MODE_ROUTES: Partial<Record<SoonKey, string>> = {
+  customer: "/order/",
+};
+
 interface Toast {
   id: number;
   text: string;

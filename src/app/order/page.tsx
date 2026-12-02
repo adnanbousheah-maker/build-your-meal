@@ -1,5 +1,5 @@
-import { SoonScreen } from "@/components/ui/SoonScreen";
+import { OrderHome } from "@/components/order/OrderHome";
 
 export default function OrderPage() {
-  return <SoonScreen what="customer" />;
+  return <OrderHome />;
 }

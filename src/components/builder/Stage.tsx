@@ -1,0 +1,235 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { resolveBurgerAsset, type ResolvedLayer } from "@/engine/pack";
+import { stackGeometry, type Layer } from "@/engine/stack";
+import { usePack } from "@/lib/packs";
+import { useMotionOk } from "@/lib/useMotionOk";
+import { playPop, playWhoosh } from "@/lib/sound";
+import { useDemo } from "@/store/demo";
+import { useT } from "@/i18n";
+
+interface Props {
+  /** Layers bottom → top (stable ids drive the animations). */
+  layers: readonly Layer[];
+  stage?: string;
+  /** Burger width in px at scale 1. */
+  width: number;
+  /** Height available; tall burgers scale down smoothly to fit. */
+  maxHeight: number;
+  /** Changing it replays the whole build (new draft, preset, surprise). */
+  replayKey?: number | string;
+  /** Long-press a layer to remove it. */
+  onRemove?: (layer: Layer) => void;
+  /** A translucent "next layer" guide (training). */
+  ghost?: string | null;
+  gapMs?: number;
+  className?: string;
+}
+
+interface Placed {
+  layer: Layer;
+  meta: ResolvedLayer;
+  bottom: number;
+  rest: number;
+}
+
+const STAGE_ID = -1;
+const GHOST_ID = -2;
+
+function animationFor(category: string): string {
+  if (category === "bun_top") return "byo-slam";
+  if (category === "sauce") return "byo-melt";
+  if (category === "stage") return "";
+  return "byo-drop";
+}
+
+/**
+ * The live burger. Layers are placed by the pack manifest (base/stack_height),
+ * moved with transforms only, drop in when added and fly out when removed.
+ */
+export function Stage({ layers, stage, width, maxHeight, replayKey, onRemove, ghost, gapMs = 170, className = "" }: Props) {
+  const pack = usePack();
+  const overrides = useDemo((s) => s.assetOverrides);
+  const sound = useDemo((s) => s.prefs.sound);
+  const motionOk = useMotionOk();
+  const { pick, t } = useT();
+
+  const placed = useMemo<Placed[]>(() => {
+    if (!pack) return [];
+    const all: Layer[] = stage ? [{ id: STAGE_ID, asset: stage }, ...layers] : [...layers];
+    if (ghost) all.push({ id: GHOST_ID, asset: ghost });
+    const resolved = all
+      .map((layer) => ({ layer, meta: resolveBurgerAsset(pack, layer.asset, overrides) }))
+      .filter((x): x is { layer: Layer; meta: ResolvedLayer } => x.meta !== null);
+    const geo = stackGeometry(resolved.map((r) => r.meta));
+    let rest = 0;
+    return resolved.map((r, i) => {
+      const p = { ...r, bottom: geo.placements[i]!.bottom, rest };
+      rest += r.meta.stack_height;
+      return p;
+    });
+  }, [pack, layers, stage, ghost, overrides]);
+
+  const scale = width / (pack?.canvas_width ?? 400);
+  const minBottom = Math.min(0, ...placed.map((p) => p.bottom));
+  const maxTop = Math.max(0, ...placed.map((p) => p.bottom + p.meta.height));
+  const naturalH = (maxTop - minBottom) * scale;
+  const fit = naturalH > maxHeight ? maxHeight / naturalH : 1;
+
+  /* ---- entering / leaving bookkeeping (by layer id) ---- */
+  const known = useRef<Set<number> | null>(null);
+  const lastReplay = useRef(replayKey);
+  const [entering, setEntering] = useState<Map<number, number>>(new Map());
+  const [leaving, setLeaving] = useState<Placed[]>([]);
+  const prevPlaced = useRef<Placed[]>([]);
+  const impactRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!pack) return;
+    const ids = placed.filter((p) => p.layer.id >= 0).map((p) => p.layer.id);
+    const replay = lastReplay.current !== replayKey;
+    lastReplay.current = replayKey;
+    const prev = known.current;
+    known.current = new Set(ids);
+    if (!motionOk) {
+      prevPlaced.current = placed;
+      return;
+    }
+    const next = new Map<number, number>();
+    if (prev === null || replay) {
+      // First paint / new draft: build the whole burger layer by layer.
+      ids.forEach((id, i) => next.set(id, i * gapMs));
+    } else {
+      ids.filter((id) => !prev.has(id)).forEach((id, i) => next.set(id, i * gapMs));
+      const gone = prevPlaced.current.filter((p) => p.layer.id >= 0 && !known.current!.has(p.layer.id));
+      if (gone.length && !replay) {
+        setLeaving((l) => [...l, ...gone]);
+        if (sound) playWhoosh();
+        setTimeout(() => setLeaving((l) => l.filter((x) => !gone.includes(x))), 560);
+      }
+    }
+    prevPlaced.current = placed;
+    if (next.size) {
+      setEntering(next);
+      const last = Math.max(...next.values());
+      // Land: squash the stack + a soft pop, once per landing.
+      [...new Set(next.values())].forEach((delay) =>
+        setTimeout(() => {
+          impactRef.current?.animate(
+            [{ transform: "scaleY(1)" }, { transform: "scaleY(.97)" }, { transform: "scaleY(1)" }],
+            { duration: 260, easing: "ease-out" },
+          );
+          if (sound) playPop();
+        }, delay + 480),
+      );
+      const timer = setTimeout(() => setEntering(new Map()), last + 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [placed, replayKey, motionOk, gapMs, pack, sound]);
+
+  /* ---- long-press to remove ---- */
+  const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const [pressed, setPressed] = useState<number | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  const layerAt = (clientY: number): Placed | null => {
+    const box = boxRef.current?.getBoundingClientRect();
+    if (!box) return null;
+    const u = (box.bottom - clientY) / (scale * fit) + minBottom;
+    let hit: Placed | null = null;
+    for (const p of placed) if (p.layer.id >= 0 && p.rest <= u) hit = p;
+    return hit;
+  };
+  const cancelPress = () => {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+    setPressed(null);
+  };
+  const onPointerDown = (e: ReactPointerEvent) => {
+    if (!onRemove) return;
+    const target = layerAt(e.clientY);
+    if (!target) return;
+    setPressed(target.layer.id);
+    const timer = setTimeout(() => {
+      press.current = null;
+      setPressed(null);
+      navigator.vibrate?.(18);
+      onRemove(target.layer);
+    }, 480);
+    press.current = { x: e.clientX, y: e.clientY, timer };
+  };
+  const onPointerMove = (e: ReactPointerEvent) => {
+    const p = press.current;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) cancelPress();
+  };
+  useEffect(() => cancelPress, []);
+
+  const render = (p: Placed, i: number, mode: "live" | "leaving") => {
+    const delay = entering.get(p.layer.id);
+    const isGhost = p.layer.id === GHOST_ID;
+    const anim =
+      mode === "leaving" ? "byo-fly-out" : isGhost ? "byo-ghost" : delay !== undefined ? animationFor(p.meta.category) : "";
+    return (
+      <div
+        key={`${mode}-${p.layer.id}`}
+        className="absolute bottom-0 start-0"
+        style={{
+          width,
+          height: p.meta.height * scale,
+          transform: `translateY(${-(p.bottom - minBottom) * scale}px)`,
+          transition: motionOk ? "transform 320ms cubic-bezier(.16,1,.3,1)" : undefined,
+          zIndex: mode === "leaving" ? 60 : i + 1,
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- pack art (SVG/WebP/data URL) */}
+        <img
+          src={p.meta.url}
+          alt=""
+          draggable={false}
+          decoding="async"
+          className={`size-full select-none ${anim} ${pressed === p.layer.id ? "brightness-110 saturate-150" : ""}`}
+          style={{
+            animationDelay: delay ? `${delay}ms` : undefined,
+            transition: "filter 200ms",
+            pointerEvents: "none",
+          }}
+        />
+      </div>
+    );
+  };
+
+  const label = placed
+    .filter((p) => p.layer.id >= 0)
+    .map((p) => pick(p.meta.name))
+    .join(" · ");
+
+  return (
+    <div className={`relative flex items-end justify-center ${className}`} style={{ height: maxHeight }}>
+      <div
+        ref={boxRef}
+        role="img"
+        aria-label={label || t("order.emptyStage")}
+        className="relative touch-none"
+        style={{
+          width,
+          height: naturalH,
+          transform: `scale(${fit})`,
+          transformOrigin: "50% 100%",
+          transition: motionOk ? "transform 420ms cubic-bezier(.16,1,.3,1)" : undefined,
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={cancelPress}
+        onPointerCancel={cancelPress}
+        onPointerLeave={cancelPress}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <div ref={impactRef} className="absolute inset-0" style={{ transformOrigin: "50% 100%" }}>
+          {placed.map((p, i) => render(p, i, "live"))}
+          {leaving.map((p, i) => render(p, i, "leaving"))}
+        </div>
+      </div>
+    </div>
+  );
+}

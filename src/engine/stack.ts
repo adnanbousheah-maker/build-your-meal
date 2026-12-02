@@ -334,3 +334,17 @@ export function selectIngredient(cat: Catalog, builder: Builder, s: BurgerState,
   }
   return { ok: true, state: addIngredient(cat, builder, s, ing), change: "added" };
 }
+
+/** A fresh burger with each step's defaults (e.g. sesame bun, beef, lettuce + tomato). */
+export function defaultBurger(cat: Catalog, builder: Builder): BurgerState {
+  let s = emptyBurger(builder.key);
+  for (const step of builder.steps) {
+    for (const key of step.default ?? []) {
+      const ing = cat.ingredients.get(key);
+      if (!ing || ing.hidden) continue;
+      const r = selectIngredient(cat, builder, s, ing);
+      s = r.state;
+    }
+  }
+  return s;
+}

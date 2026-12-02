@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   BarChart3,
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 import { useT, type MessageKey } from "@/i18n";
 import { useDemo } from "@/store/demo";
-import { useUi, type SoonKey } from "@/lib/ui";
+import { MODE_ROUTES, useUi, type SoonKey } from "@/lib/ui";
 import { useMedia } from "@/lib/hooks";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { LangToggle } from "@/components/ui/LangToggle";
@@ -28,7 +29,14 @@ export function Landing() {
   const { t, pick } = useT();
   const r = useDemo((s) => s.data.restaurant);
   const openSettings = useUi((s) => s.setSettingsOpen);
-  const openSoon = useUi((s) => s.openSoon);
+  const openSoonSheet = useUi((s) => s.openSoon);
+  const router = useRouter();
+  /** Built modes navigate; the rest show the tasteful "coming soon" sheet. */
+  const openSoon = (k: SoonKey) => {
+    const route = MODE_ROUTES[k];
+    if (route) router.push(route);
+    else openSoonSheet(k);
+  };
 
   return (
     <div className="min-h-dvh bg-paper pb-safe">

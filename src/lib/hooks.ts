@@ -33,3 +33,18 @@ export function useInView<T extends Element>(rootMargin = "0px 0px -15% 0px") {
   }, [inView, rootMargin]);
   return [ref, inView] as const;
 }
+
+/** Live height of an element (ResizeObserver). */
+export function useHeight<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [h, setH] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => e && setH(e.contentRect.height));
+    ro.observe(el);
+    setH(el.getBoundingClientRect().height);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, h] as const;
+}

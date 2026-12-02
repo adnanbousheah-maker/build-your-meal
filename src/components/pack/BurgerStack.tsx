@@ -21,6 +21,8 @@ interface Props {
   breathe?: boolean;
   gapMs?: number;
   className?: string;
+  /** Shrink (keeping proportions) so the whole burger fits this height. */
+  maxHeight?: number;
 }
 
 function animationFor(layer: ResolvedLayer): string {
@@ -34,7 +36,7 @@ function animationFor(layer: ResolvedLayer): string {
  * Draws a burger purely from the pack manifest (geometry + files), so a new
  * image pack or an uploaded photo changes the look without code changes.
  */
-export function BurgerStack({ layers, stage, width, build = false, breathe = false, gapMs = 300, className = "" }: Props) {
+export function BurgerStack({ layers, stage, width: wanted, build = false, breathe = false, gapMs = 300, className = "", maxHeight }: Props) {
   const pack = usePack();
   const { pick } = useT();
   const overrides = useDemo((s) => s.assetOverrides);
@@ -47,8 +49,11 @@ export function BurgerStack({ layers, stage, width, build = false, breathe = fal
   }, [pack, layers, stage, overrides]);
 
   const geo = useMemo(() => stackGeometry(resolved), [resolved]);
-  const scale = width / (pack?.canvas_width ?? 400);
-  const totalH = (geo.maxTop - geo.minBottom) * scale;
+  const unitsH = geo.maxTop - geo.minBottom;
+  const canvasW = pack?.canvas_width ?? 400;
+  const width = maxHeight && unitsH * (wanted / canvasW) > maxHeight ? (maxHeight / unitsH) * canvasW : wanted;
+  const scale = width / canvasW;
+  const totalH = unitsH * scale;
 
   const animate = build && motionOk;
   const [shown, setShown] = useState(animate ? 0 : resolved.length);

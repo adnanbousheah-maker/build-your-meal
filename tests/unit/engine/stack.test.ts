@@ -208,4 +208,14 @@ describe("customer selection rules (no unlimited layers)", () => {
     s = selectIngredient(cat, optional, s, ing("cheese_cheddar")).state;
     expect(s.layers).toHaveLength(0);
   });
+
+  it("starts a new burger from the step defaults, skipping hidden or unknown keys", async () => {
+    const { defaultBurger, validateBurger, assetsOf } = await import("@/engine/stack");
+    const b = defaultBurger(cat, B);
+    expect(assetsOf(b)).toEqual(["bun_sesame_bottom", "lettuce", "patty_beef", "tomato", "bun_sesame_top"]);
+    expect(validateBurger(cat, B, b)).toEqual([]);
+    const odd = { ...B, steps: [{ key: "x", title: { ar: "", en: "" }, categories: ["veg"], default: ["nope", "tomato"] }] };
+    expect(assetsOf(defaultBurger(cat, odd))).toEqual(["tomato"]);
+  });
 });
+

@@ -2,6 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useDemo } from "@/store/demo";
+import { useCart } from "@/store/cart";
+import { useOrders } from "@/store/orders";
+import { useCatalog } from "@/lib/catalog";
+import { setSyncCatalog, startOrderSync } from "@/lib/sync";
 import { Splash } from "@/components/ui/Splash";
 import { ThemeSync } from "./ThemeSync";
 import { Toaster } from "@/components/ui/Toaster";
@@ -20,8 +24,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
     const done = () => alive && setReady(true);
     // Never block the demo: show the seed if storage is slow or unavailable.
     const fallback = setTimeout(done, 2500);
-    useDemo.persist.rehydrate().finally(() => {
+    Promise.allSettled([useDemo.persist.rehydrate(), useCart.persist.rehydrate(), useOrders.persist.rehydrate()]).finally(() => {
       clearTimeout(fallback);
+      startOrderSync();
       done();
     });
     return () => {
@@ -35,10 +40,18 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <>
       <ThemeSync />
+      <SyncCatalog />
       {children}
       <ComingSoonSheet />
       <SettingsSheet />
       <Toaster />
     </>
   );
+}
+
+/** Keeps the sync layer's catalog current (used to re-price received orders). */
+function SyncCatalog() {
+  const cat = useCatalog();
+  useEffect(() => setSyncCatalog(cat), [cat]);
+  return null;
 }
