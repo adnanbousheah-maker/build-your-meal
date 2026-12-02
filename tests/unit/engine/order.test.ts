@@ -110,11 +110,13 @@ describe("orders", () => {
     const [b, s] = kitchenTicket(cat, r.order);
     expect(b).toMatchObject({ kind: "burger", customName: "Tower", protein: 2, doneness: { en: "Well done" } });
     expect(b?.title.en).toBe("Build your burger");
+    expect(b?.custom).toBe(true);
     expect(b?.combo?.en).toMatch(/Meal/);
     expect(b?.layers.at(-1)?.key).toBe("bun_sesame");
     expect(s).toMatchObject({ kind: "side", qty: 2, title: { en: "Fries" } });
     const named = kitchenTicket(cat, { ...r.order, items: [{ id: "c", type: "burger", state: classic, qty: 1 }] });
     expect(named[0]?.title.en).toBe("The Classic");
+    expect(named[0]?.custom).toBe(false);
     const unknownSide = kitchenTicket(cat, { ...r.order, items: [{ id: "d", type: "side", key: "gone", qty: 1 }] });
     expect(unknownSide[0]?.title).toEqual({ ar: "gone", en: "gone" });
   });

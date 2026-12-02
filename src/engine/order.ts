@@ -188,6 +188,8 @@ export interface KitchenTicketItem {
   qty: number;
   kind: "burger" | "side";
   title: I18nText;
+  /** True when the burger is not one of the presets (built by the customer). */
+  custom?: boolean;
   /** Customer's own burger name, if given. */
   customName?: string;
   /** Layers top → bottom, the way the cook reads the build. */
@@ -214,6 +216,7 @@ export function kitchenTicket(cat: Catalog, order: Order): KitchenTicketItem[] {
       qty: it.qty,
       kind: "burger",
       title: preset?.name ?? builder?.name ?? { ar: "برغر", en: "Burger" },
+      custom: !preset,
       ...(it.name ? { customName: it.name } : {}),
       layers: [...ingredientLines(cat, it.state)].reverse(),
       ...(dn ? { doneness: { ar: dn.ar, en: dn.en } } : {}),

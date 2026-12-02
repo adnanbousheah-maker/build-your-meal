@@ -6,6 +6,7 @@ export type SoonKey = "customer" | "kitchen" | "training" | "dashboard" | "tour"
 /** Modes that are built: their route. The rest open the "coming soon" sheet. */
 export const MODE_ROUTES: Partial<Record<SoonKey, string>> = {
   customer: "/order/",
+  kitchen: "/kitchen/",
 };
 
 interface Toast {

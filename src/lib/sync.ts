@@ -6,6 +6,7 @@
 import { Order, repriceOrder } from "@/engine/order";
 import type { Catalog } from "@/engine/catalog";
 import { onLocalOrderChange, useOrders } from "@/store/orders";
+import { demoStorage } from "@/store/storage";
 
 type Msg = { type: "order"; order: unknown };
 
@@ -24,9 +25,28 @@ function accept(raw: unknown) {
   useOrders.getState().receive(order);
 }
 
+/**
+ * Another tab may have saved orders while this one was in the background
+ * (and missed the broadcast): merge whatever is in storage.
+ */
+async function resyncFromStorage() {
+  try {
+    const raw = await demoStorage.getItem("byo-orders");
+    const parsed = raw ? (JSON.parse(raw) as { state?: { orders?: unknown[] } }) : null;
+    for (const o of parsed?.state?.orders ?? []) accept(o);
+  } catch {
+    /* storage unavailable: broadcasts still work */
+  }
+}
+
 export function startOrderSync() {
   if (started || typeof window === "undefined") return;
   started = true;
+  const resync = () => {
+    if (document.visibilityState === "visible") void resyncFromStorage();
+  };
+  document.addEventListener("visibilitychange", resync);
+  window.addEventListener("focus", resync);
   if (typeof BroadcastChannel === "undefined") return;
   const ch = new BroadcastChannel("byo-orders");
   ch.onmessage = (e: MessageEvent<Msg>) => {
