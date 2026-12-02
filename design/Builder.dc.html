@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بناء البرغر — خطوة الجبنة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#9A3412}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #FFF8EE; color: #2A1A12; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px">
+    <a href="Main.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; border-radius: 22px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px #2A1A1214">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1A12" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <b style="font-size: 17px">ابنِ برغرك</b>
+    <button style="height: 44px; padding: 0 12px; border-radius: 22px; border: 0; background: #2A1A1210; font: 500 13px 'IBM Plex Sans Arabic', sans-serif; color: #2A1A12">وضع سريع</button>
+  </div>
+
+  <div style="height: 276px; position: relative; margin: 0 16px; border-radius: 28px; background: radial-gradient(circle at 50% 40%, #FFFFFF, #FCE9D2); overflow: hidden">
+    <div style="position: absolute; top: 14px; right: 14px; background: #2A1A12; color: #FFF8EE; border-radius: 14px; padding: 6px 12px; font-size: 13px; font-weight: 700">{{title}}</div>
+    <div style="position: absolute; top: 40px; left: 18px; width: 10px; height: 200px; border-radius: 5px; background: #2A1A1212; overflow: hidden">
+      <div style="position: absolute; bottom: 0; left: 0; right: 0; height: {{meter}}; border-radius: 5px; background: linear-gradient(#F5B301, #C2410C)"></div>
+    </div>
+    <div style="position: absolute; top: 18px; left: 34px; font-size: 13px; font-weight: 700; color: #C2410C">{{cm}} سم</div>
+    <img src="/_blob/9aa1561a2bbbc00dfde2c820de2e5bf8" alt="البرغر لحد الآن" style="position: absolute; bottom: 26px; left: 50%; width: 240px; margin-left: -120px">
+    <div style="position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 12px; color: #6B5446">اضغط مطوّل على أي طبقة لتشيلها</div>
+  </div>
+
+  <div style="display: flex; gap: 6px; padding: 14px 16px 0; overflow: hidden">
+    <span style="flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #FDE3CF; color: #9A3412; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px">✓ الخبز</span>
+    <span style="flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #FDE3CF; color: #9A3412; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px">✓ اللحمة</span>
+    <span style="flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #2A1A12; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center">٣ الجبنة</span>
+    <span style="flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #2A1A120d; font-size: 13px; display: flex; align-items: center">٤ الخضار</span>
+    <span style="flex: none; height: 32px; padding: 0 12px; border-radius: 16px; background: #2A1A120d; font-size: 13px; display: flex; align-items: center">٥ الصوص</span>
+  </div>
+
+  <div style="padding: 14px 20px 8px">
+    <div style="font-size: 12px; color: #C2410C; font-weight: 700">الخطوة ٣ من ٧</div>
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <b style="font-size: 20px">شو الجبنة؟</b><span style="font-size: 13px; color: #6B5446">لحد ٣ أنواع</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 16px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+      <button onClick="{{it.pick}}" style="{{it.style}}">
+        <img src="{{it.img}}" alt="" style="width: 86px; height: 30px; object-fit: contain">
+        <span style="font-weight: 700; font-size: 14px">{{it.name}}</span>
+        <span style="font-size: 12px; color: #6B5446">+ {{it.price}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 92px; background: #2A1A12; color: #fff; border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 10px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5B301" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>
+    <span style="flex: 1; font-size: 14px; font-weight: 500">خليها <b>دبل لحمة</b> بـ ١٫٥٠٠ بس؟</span>
+    <button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: #C2410C; color: #fff; font: 700 14px 'IBM Plex Sans Arabic', sans-serif">أكيد</button>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 22px; background: #FFF8EE; display: flex; gap: 10px">
+    <a href="Cart.dc.html" style="flex: 1; height: 56px; border-radius: 28px; background: #2A1A12; color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 20px; font-weight: 700; font-size: 16px">
+      <span>التالي: الخضار ‹</span>
+      <span style="background: #ffffff1f; border-radius: 22px; height: 42px; padding: 0 14px; display: flex; align-items: center; font-size: 16px">{{total}} د.أ</span>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: ['cheddar'] }; }
+  renderVals() {
+    const base = [
+      { id: 'cheddar', name: 'شيدر', price: 300, img: '/_blob/ed7dcdc41d79176995aeb71f293b8da8' },
+      { id: 'swiss', name: 'سويسري', price: 350, img: '/_blob/80e81e006c7be0c2b02eda7182122ddb' },
+      { id: 'mozz', name: 'موزاريلا', price: 350, img: '/_blob/d956a1de6a0269f4aa9673549f91111a' },
+      { id: 'halloumi', name: 'حلوم', price: 500, img: '/_blob/869e0e601bf8994da51d2b25fe88be64' },
+      { id: 'american', name: 'أمريكية', price: 300, img: '/_blob/c5f39a13951bcee165df250e29dd3f08' },
+      { id: 'pj', name: 'بيبر جاك', price: 400, img: '/_blob/357c94e948286be45bd9749dc4b002ad' }
+    ];
+    const sel = this.state.sel;
+    const fmt = (v) => (v / 1000).toFixed(3).replace('.', '٫').replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+    const items = base.map((c) => {
+      const on = sel.includes(c.id);
+      return {
+        ...c, price: fmt(c.price),
+        style: 'height: 108px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; font-family: inherit; color: #2A1A12; ' +
+          (on ? 'background: #FFF1E3; border: 2.5px solid #C2410C;' : 'background: #fff; border: 2.5px solid transparent; box-shadow: 0 3px 10px #2A1A1210;'),
+        pick: () => {
+          const s = this.state.sel;
+          if (s.includes(c.id)) this.setState({ sel: s.filter((x) => x !== c.id) });
+          else if (s.length < 3) this.setState({ sel: [...s, c.id] });
+        }
+      };
+    });
+    const extra = base.filter((c) => sel.includes(c.id)).reduce((a, c) => a + c.price, 0);
+    const n = sel.length;
+    return {
+      items, total: fmt(3500 + extra),
+      title: n >= 3 ? 'لقب جديد: وحش الجبنة' : n === 0 ? 'بدون جبنة؟' : 'على الطريق الصح',
+      meter: (40 + n * 15) + '%', cm: String(8 + n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1208 @@
+{
+  "pack_id": "flat-warm",
+  "name": {
+    "ar": "دافئ مسطّح",
+    "en": "Flat Warm"
+  },
+  "version": 1,
+  "license": "Original work, owned by the project. Free to use and modify.",
+  "canvas_width": 400,
+  "light": "top-left",
+  "burger": {
+    "bun_sesame_top": {
+      "file": "burger/bun_sesame_top.svg",
+      "height": 150,
+      "stack_height": 140,
+      "name": {
+        "ar": "خبز سمسم (فوق)",
+        "en": "Sesame bun (top)"
+      },
+      "category": "bun_top",
+      "base": 148
+    },
+    "bun_sesame_bottom": {
+      "file": "burger/bun_sesame_bottom.svg",
+      "height": 72,
+      "stack_height": 60,
+      "name": {
+        "ar": "خبز سمسم (تحت)",
+        "en": "Sesame bun (bottom)"
+      },
+      "category": "bun_bottom",
+      "base": 70
+    },
+    "bun_brioche_top": {
+      "file": "burger/bun_brioche_top.svg",
+      "height": 150,
+      "stack_height": 140,
+      "name": {
+        "ar": "بريوش (فوق)",
+        "en": "Brioche (top)"
+      },
+      "category": "bun_top",
+      "base": 148
+    },
+    "bun_brioche_bottom": {
+      "file": "burger/bun_brioche_bottom.svg",
+      "height": 72,
+      "stack_height": 60,
+      "name": {
+        "ar": "بريوش (تحت)",
+        "en": "Brioche (bottom)"
+      },
+      "category": "bun_bottom",
+      "base": 70
+    },
+    "bun_black_top": {
+      "file": "burger/bun_black_top.svg",
+      "height": 150,
+      "stack_height": 140,
+      "name": {
+        "ar": "خبز أسود (فوق)",
+        "en": "Black bun (top)"
+      },
+      "category": "bun_top",
+      "base": 148
+    },
+    "bun_black_bottom": {
+      "file": "burger/bun_black_bottom.svg",
+      "height": 72,
+      "stack_height": 60,
+      "name": {
+        "ar": "خبز أسود (تحت)",
+        "en": "Black bun (bottom)"
+      },
+      "category": "bun_bottom",
+      "base": 70
+    },
+    "patty_beef": {
+      "file": "burger/patty_beef.svg",
+      "height": 66,
+      "stack_height": 46,
+      "name": {
+        "ar": "لحمة بقر",
+        "en": "Beef patty"
+      },
+      "category": "protein",
+      "base": 58
+    },
+    "patty_chicken_crispy": {
+      "file": "burger/patty_chicken_crispy.svg",
+      "height": 66,
+      "stack_height": 46,
+      "name": {
+        "ar": "دجاج كرسبي",
+        "en": "Crispy chicken"
+      },
+      "category": "protein",
+      "base": 58
+    },
+    "patty_veggie": {
+      "file": "burger/patty_veggie.svg",
+      "height": 66,
+      "stack_height": 46,
+      "name": {
+        "ar": "نباتي",
+        "en": "Veggie patty"
+      },
+      "category": "protein",
+      "base": 58
+    },
+    "cheese_cheddar": {
+      "file": "burger/cheese_cheddar.svg",
+      "height": 56,
+      "stack_height": 12,
+      "name": {
+        "ar": "شيدر",
+        "en": "Cheddar"
+      },
+      "category": "cheese",
+      "base": 20
+    },
+    "cheese_swiss": {
+      "file": "burger/cheese_swiss.svg",
+      "height": 56,
+      "stack_height": 12,
+      "name": {
+        "ar": "سويسري",
+        "en": "Swiss"
+      },
+      "category": "cheese",
+      "base": 20
+    },
+    "cheese_mozzarella": {
+      "file": "burger/cheese_mozzarella.svg",
+      "height": 56,
+      "stack_height": 12,
+      "name": {
+        "ar": "موزاريلا",
+        "en": "Mozzarella"
+      },
+      "category": "cheese",
+      "base": 20
+    },
+    "cheese_halloumi": {
+      "file": "burger/cheese_halloumi.svg",
+      "height": 40,
+      "stack_height": 26,
+      "name": {
+        "ar": "حلوم مشوي",
+        "en": "Grilled halloumi"
+      },
+      "category": "cheese",
+      "base": 34
+    },
+    "lettuce": {
+      "file": "burger/lettuce.svg",
+      "height": 50,
+      "stack_height": 18,
+      "name": {
+        "ar": "خس",
+        "en": "Lettuce"
+      },
+      "category": "veg",
+      "base": 34
+    },
+    "tomato": {
+      "file": "burger/tomato.svg",
+      "height": 36,
+      "stack_height": 22,
+      "name": {
+        "ar": "بندورة",
+        "en": "Tomato"
+      },
+      "category": "veg",
+      "base": 30
+    },
+    "onion": {
+      "file": "burger/onion.svg",
+      "height": 24,
+      "stack_height": 9,
+      "name": {
+        "ar": "بصل",
+        "en": "Onion"
+      },
+      "category": "veg",
+      "base": 19
+    },
+    "pickles": {
+      "file": "burger/pickles.svg",
+      "height": 22,
+      "stack_height": 9,
+      "name": {
+        "ar": "مخلل",
+        "en": "Pickles"
+      },
+      "category": "veg",
+      "base": 18
+    },
+    "jalapeno": {
+      "file": "burger/jalapeno.svg",
+      "height": 22,
+      "stack_height": 9,
+      "name": {
+        "ar": "هالبينو",
+        "en": "Jalapeño"
+      },
+      "category": "veg",
+      "base": 18
+    },
+    "mushroom": {
+      "file": "burger/mushroom.svg",
+      "height": 34,
+      "stack_height": 24,
+      "name": {
+        "ar": "فطر",
+        "en": "Mushroom"
+      },
+      "category": "veg",
+      "base": 31
+    },
+    "avocado": {
+      "file": "burger/avocado.svg",
+      "height": 26,
+      "stack_height": 13,
+      "name": {
+        "ar": "أفوكادو",
+        "en": "Avocado"
+      },
+      "category": "extra",
+      "base": 22
+    },
+    "beef_bacon": {
+      "file": "burger/beef_bacon.svg",
+      "height": 34,
+      "stack_height": 20,
+      "name": {
+        "ar": "بيكون بقري",
+        "en": "Beef bacon"
+      },
+      "category": "extra",
+      "base": 30
+    },
+    "egg": {
+      "file": "burger/egg.svg",
+      "height": 44,
+      "stack_height": 24,
+      "name": {
+        "ar": "بيضة مقلية",
+        "en": "Fried egg"
+      },
+      "category": "extra",
+      "base": 37
+    },
+    "onion_rings_fried": {
+      "file": "burger/onion_rings_fried.svg",
+      "height": 44,
+      "stack_height": 26,
+      "name": {
+        "ar": "حلقات بصل مقلية",
+        "en": "Fried onion rings"
+      },
+      "category": "extra",
+      "base": 36
+    },
+    "sauce_ketchup": {
+      "file": "burger/sauce_ketchup.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "كاتشب",
+        "en": "Ketchup"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_mayo": {
+      "file": "burger/sauce_mayo.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "مايونيز",
+        "en": "Mayonnaise"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_garlic": {
+      "file": "burger/sauce_garlic.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "صوص الثوم",
+        "en": "Garlic sauce"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_bbq": {
+      "file": "burger/sauce_bbq.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "باربكيو",
+        "en": "BBQ"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_spicy": {
+      "file": "burger/sauce_spicy.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "سبايسي",
+        "en": "Spicy"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_mustard": {
+      "file": "burger/sauce_mustard.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "خردل",
+        "en": "Mustard"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_house": {
+      "file": "burger/sauce_house.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "صوص المطعم",
+        "en": "House sauce"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "board": {
+      "file": "burger/board.svg",
+      "height": 40,
+      "stack_height": 26,
+      "name": {
+        "ar": "لوح التقديم",
+        "en": "Serving board"
+      },
+      "category": "stage",
+      "base": 34
+    },
+    "bun_potato_top": {
+      "file": "burger/bun_potato_top.svg",
+      "height": 150,
+      "stack_height": 140,
+      "name": {
+        "ar": "خبز بطاطا (فوق)",
+        "en": "Potato bun (top)"
+      },
+      "category": "bun_top",
+      "base": 148
+    },
+    "bun_potato_bottom": {
+      "file": "burger/bun_potato_bottom.svg",
+      "height": 72,
+      "stack_height": 60,
+      "name": {
+        "ar": "خبز بطاطا (تحت)",
+        "en": "Potato bun (bottom)"
+      },
+      "category": "bun_bottom",
+      "base": 70
+    },
+    "bun_wholewheat_top": {
+      "file": "burger/bun_wholewheat_top.svg",
+      "height": 150,
+      "stack_height": 140,
+      "name": {
+        "ar": "خبز أسمر (فوق)",
+        "en": "Whole-wheat (top)"
+      },
+      "category": "bun_top",
+      "base": 148
+    },
+    "bun_wholewheat_bottom": {
+      "file": "burger/bun_wholewheat_bottom.svg",
+      "height": 72,
+      "stack_height": 60,
+      "name": {
+        "ar": "خبز أسمر (تحت)",
+        "en": "Whole-wheat (bottom)"
+      },
+      "category": "bun_bottom",
+      "base": 70
+    },
+    "patty_kofta": {
+      "file": "burger/patty_kofta.svg",
+      "height": 66,
+      "stack_height": 46,
+      "name": {
+        "ar": "كفتة",
+        "en": "Kofta patty"
+      },
+      "category": "protein",
+      "base": 58
+    },
+    "patty_lamb": {
+      "file": "burger/patty_lamb.svg",
+      "height": 66,
+      "stack_height": 46,
+      "name": {
+        "ar": "لحمة خاروف",
+        "en": "Lamb patty"
+      },
+      "category": "protein",
+      "base": 58
+    },
+    "patty_fish": {
+      "file": "burger/patty_fish.svg",
+      "height": 66,
+      "stack_height": 46,
+      "name": {
+        "ar": "سمك مقلي",
+        "en": "Fried fish"
+      },
+      "category": "protein",
+      "base": 58
+    },
+    "cheese_american": {
+      "file": "burger/cheese_american.svg",
+      "height": 56,
+      "stack_height": 12,
+      "name": {
+        "ar": "جبنة أمريكية",
+        "en": "American cheese"
+      },
+      "category": "cheese",
+      "base": 20
+    },
+    "cheese_pepper_jack": {
+      "file": "burger/cheese_pepper_jack.svg",
+      "height": 56,
+      "stack_height": 12,
+      "name": {
+        "ar": "بيبر جاك",
+        "en": "Pepper jack"
+      },
+      "category": "cheese",
+      "base": 20
+    },
+    "chicken_shawarma": {
+      "file": "burger/chicken_shawarma.svg",
+      "height": 36,
+      "stack_height": 22,
+      "name": {
+        "ar": "شاورما دجاج",
+        "en": "Chicken shawarma"
+      },
+      "category": "protein",
+      "base": 32
+    },
+    "onion_caramelized": {
+      "file": "burger/onion_caramelized.svg",
+      "height": 30,
+      "stack_height": 12,
+      "name": {
+        "ar": "بصل مكرمل",
+        "en": "Caramelized onion"
+      },
+      "category": "veg",
+      "base": 22
+    },
+    "onion_crispy": {
+      "file": "burger/onion_crispy.svg",
+      "height": 28,
+      "stack_height": 12,
+      "name": {
+        "ar": "بصل مقرمش",
+        "en": "Crispy onions"
+      },
+      "category": "veg",
+      "base": 22
+    },
+    "rocca": {
+      "file": "burger/rocca.svg",
+      "height": 34,
+      "stack_height": 14,
+      "name": {
+        "ar": "جرجير",
+        "en": "Rocca"
+      },
+      "category": "veg",
+      "base": 28
+    },
+    "coleslaw": {
+      "file": "burger/coleslaw.svg",
+      "height": 32,
+      "stack_height": 18,
+      "name": {
+        "ar": "كول سلو",
+        "en": "Coleslaw"
+      },
+      "category": "veg",
+      "base": 28
+    },
+    "pineapple": {
+      "file": "burger/pineapple.svg",
+      "height": 30,
+      "stack_height": 18,
+      "name": {
+        "ar": "أناناس مشوي",
+        "en": "Grilled pineapple"
+      },
+      "category": "extra",
+      "base": 24
+    },
+    "hash_brown": {
+      "file": "burger/hash_brown.svg",
+      "height": 40,
+      "stack_height": 24,
+      "name": {
+        "ar": "هاش براون",
+        "en": "Hash brown"
+      },
+      "category": "extra",
+      "base": 32
+    },
+    "beetroot": {
+      "file": "burger/beetroot.svg",
+      "height": 22,
+      "stack_height": 9,
+      "name": {
+        "ar": "شمندر",
+        "en": "Beetroot"
+      },
+      "category": "veg",
+      "base": 18
+    },
+    "turkey_slices": {
+      "file": "burger/turkey_slices.svg",
+      "height": 30,
+      "stack_height": 16,
+      "name": {
+        "ar": "شرائح حبش",
+        "en": "Turkey slices"
+      },
+      "category": "protein",
+      "base": 26
+    },
+    "sauce_honey_mustard": {
+      "file": "burger/sauce_honey_mustard.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "عسل وخردل",
+        "en": "Honey mustard"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_tahini": {
+      "file": "burger/sauce_tahini.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "طحينة",
+        "en": "Tahini"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_sriracha": {
+      "file": "burger/sauce_sriracha.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "سريراتشا",
+        "en": "Sriracha"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_ranch": {
+      "file": "burger/sauce_ranch.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "رانش",
+        "en": "Ranch"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_truffle": {
+      "file": "burger/sauce_truffle.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "مايونيز ترافل",
+        "en": "Truffle mayo"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "sauce_buffalo": {
+      "file": "burger/sauce_buffalo.svg",
+      "height": 30,
+      "stack_height": 5,
+      "name": {
+        "ar": "بافلو",
+        "en": "Buffalo"
+      },
+      "category": "sauce",
+      "base": 12
+    },
+    "wrap_paper": {
+      "file": "burger/wrap_paper.svg",
+      "height": 260,
+      "stack_height": 0,
+      "name": {
+        "ar": "ورق التغليف",
+        "en": "Wrapping paper"
+      },
+      "category": "stage",
+      "base": 260
+    }
+  },
+  "drink": {
+    "glass_back": {
+      "file": "drink/glass_back.svg",
+      "name": {
+        "ar": "كاسة (خلف)",
+        "en": "Glass (back)"
+      },
+      "category": "vessel",
+      "vessel": "glass_tall",
+      "capacity_ml": 400,
+      "interior": [
+        [
+          46,
+          46
+        ],
+        [
+          254,
+          46
+        ],
+        [
+          232,
+          392
+        ],
+        [
+          68,
+          392
+        ]
+      ],
+      "size": [
+        300,
+        420
+      ]
+    },
+    "glass_front": {
+      "file": "drink/glass_front.svg",
+      "name": {
+        "ar": "كاسة (أمام)",
+        "en": "Glass (front)"
+      },
+      "category": "vessel",
+      "vessel": "glass_tall",
+      "size": [
+        300,
+        420
+      ]
+    },
+    "espresso": {
+      "file": "drink/espresso.svg",
+      "name": {
+        "ar": "إسبريسو",
+        "en": "Espresso"
+      },
+      "category": "liquid",
+      "color": "#3B1F12",
+      "kind": "shot",
+      "step_ml": 30
+    },
+    "milk": {
+      "file": "drink/milk.svg",
+      "name": {
+        "ar": "حليب",
+        "en": "Milk"
+      },
+      "category": "liquid",
+      "color": "#F4EDE1",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "milk_foam": {
+      "file": "drink/milk_foam.svg",
+      "name": {
+        "ar": "رغوة حليب",
+        "en": "Milk foam"
+      },
+      "category": "liquid",
+      "color": "#FFF9EF",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "water": {
+      "file": "drink/water.svg",
+      "name": {
+        "ar": "ماء",
+        "en": "Water"
+      },
+      "category": "liquid",
+      "color": "#DDEFF7",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "syrup_caramel": {
+      "file": "drink/syrup_caramel.svg",
+      "name": {
+        "ar": "سيروب كراميل",
+        "en": "Caramel syrup"
+      },
+      "category": "liquid",
+      "color": "#C47A2C",
+      "kind": "syrup",
+      "step_ml": 15
+    },
+    "syrup_vanilla": {
+      "file": "drink/syrup_vanilla.svg",
+      "name": {
+        "ar": "سيروب فانيلا",
+        "en": "Vanilla syrup"
+      },
+      "category": "liquid",
+      "color": "#F1DFAE",
+      "kind": "syrup",
+      "step_ml": 15
+    },
+    "chocolate_sauce": {
+      "file": "drink/chocolate_sauce.svg",
+      "name": {
+        "ar": "صوص شوكولاتة",
+        "en": "Chocolate sauce"
+      },
+      "category": "liquid",
+      "color": "#5A2E1A",
+      "kind": "syrup",
+      "step_ml": 15
+    },
+    "lemon_mint": {
+      "file": "drink/lemon_mint.svg",
+      "name": {
+        "ar": "ليمون ونعنع",
+        "en": "Lemon & mint"
+      },
+      "category": "liquid",
+      "color": "#C9E07A",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "orange_juice": {
+      "file": "drink/orange_juice.svg",
+      "name": {
+        "ar": "عصير برتقال",
+        "en": "Orange juice"
+      },
+      "category": "liquid",
+      "color": "#FFA726",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "strawberry_puree": {
+      "file": "drink/strawberry_puree.svg",
+      "name": {
+        "ar": "بيوريه فراولة",
+        "en": "Strawberry purée"
+      },
+      "category": "liquid",
+      "color": "#E53950",
+      "kind": "syrup",
+      "step_ml": 20
+    },
+    "ice": {
+      "file": "drink/ice.svg",
+      "name": {
+        "ar": "ثلج",
+        "en": "Ice"
+      },
+      "category": "solid",
+      "size": [
+        300,
+        420
+      ],
+      "overlay": true
+    },
+    "whipped_cream": {
+      "file": "drink/whipped_cream.svg",
+      "name": {
+        "ar": "كريمة مخفوقة",
+        "en": "Whipped cream"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "caramel_drizzle": {
+      "file": "drink/caramel_drizzle.svg",
+      "name": {
+        "ar": "رشّة كراميل",
+        "en": "Caramel drizzle"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "mint_leaves": {
+      "file": "drink/mint_leaves.svg",
+      "name": {
+        "ar": "ورق نعنع",
+        "en": "Mint leaves"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "lemon_slice": {
+      "file": "drink/lemon_slice.svg",
+      "name": {
+        "ar": "شريحة ليمون",
+        "en": "Lemon slice"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        80
+      ],
+      "anchor": "rim"
+    },
+    "cinnamon": {
+      "file": "drink/cinnamon.svg",
+      "name": {
+        "ar": "قرفة",
+        "en": "Cinnamon"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "cup_back": {
+      "file": "drink/cup_back.svg",
+      "name": {
+        "ar": "كوب ورق (خلف)",
+        "en": "Paper cup (back)"
+      },
+      "category": "vessel",
+      "vessel": "paper_cup",
+      "capacity_ml": 350,
+      "interior": [
+        [
+          62,
+          70
+        ],
+        [
+          238,
+          70
+        ],
+        [
+          222,
+          392
+        ],
+        [
+          78,
+          392
+        ]
+      ],
+      "size": [
+        300,
+        420
+      ],
+      "opaque": true
+    },
+    "cup_front": {
+      "file": "drink/cup_front.svg",
+      "name": {
+        "ar": "كوب ورق (أمام)",
+        "en": "Paper cup (front)"
+      },
+      "category": "vessel",
+      "vessel": "paper_cup",
+      "size": [
+        300,
+        420
+      ],
+      "_note": "opaque cup: show liquid only on the top surface while filling"
+    },
+    "mug_back": {
+      "file": "drink/mug_back.svg",
+      "name": {
+        "ar": "مج (خلف)",
+        "en": "Mug (back)"
+      },
+      "category": "vessel",
+      "vessel": "mug",
+      "capacity_ml": 300,
+      "interior": [
+        [
+          60,
+          80
+        ],
+        [
+          220,
+          80
+        ],
+        [
+          220,
+          380
+        ],
+        [
+          60,
+          380
+        ]
+      ],
+      "size": [
+        300,
+        420
+      ],
+      "opaque": true
+    },
+    "mug_front": {
+      "file": "drink/mug_front.svg",
+      "name": {
+        "ar": "مج (أمام)",
+        "en": "Mug (front)"
+      },
+      "category": "vessel",
+      "vessel": "mug",
+      "size": [
+        300,
+        420
+      ]
+    },
+    "hot_chocolate": {
+      "file": "drink/hot_chocolate.svg",
+      "name": {
+        "ar": "هوت شوكليت",
+        "en": "Hot chocolate"
+      },
+      "category": "liquid",
+      "color": "#6B3A22",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "matcha": {
+      "file": "drink/matcha.svg",
+      "name": {
+        "ar": "ماتشا",
+        "en": "Matcha"
+      },
+      "category": "liquid",
+      "color": "#8DB255",
+      "kind": "base",
+      "step_ml": 30
+    },
+    "mango": {
+      "file": "drink/mango.svg",
+      "name": {
+        "ar": "مانجا",
+        "en": "Mango"
+      },
+      "category": "liquid",
+      "color": "#FFB52E",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "cola": {
+      "file": "drink/cola.svg",
+      "name": {
+        "ar": "كولا",
+        "en": "Cola"
+      },
+      "category": "liquid",
+      "color": "#3A1A0E",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "sparkling_water": {
+      "file": "drink/sparkling_water.svg",
+      "name": {
+        "ar": "ماء فوّار",
+        "en": "Sparkling water"
+      },
+      "category": "liquid",
+      "color": "#E6F4FA",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "karak_tea": {
+      "file": "drink/karak_tea.svg",
+      "name": {
+        "ar": "شاي كرك",
+        "en": "Karak tea"
+      },
+      "category": "liquid",
+      "color": "#C8955E",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "black_tea": {
+      "file": "drink/black_tea.svg",
+      "name": {
+        "ar": "شاي",
+        "en": "Black tea"
+      },
+      "category": "liquid",
+      "color": "#8A3B12",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "cold_brew": {
+      "file": "drink/cold_brew.svg",
+      "name": {
+        "ar": "كولد برو",
+        "en": "Cold brew"
+      },
+      "category": "liquid",
+      "color": "#4A2614",
+      "kind": "base",
+      "step_ml": 50
+    },
+    "syrup_hazelnut": {
+      "file": "drink/syrup_hazelnut.svg",
+      "name": {
+        "ar": "سيروب بندق",
+        "en": "Hazelnut syrup"
+      },
+      "category": "liquid",
+      "color": "#A9713A",
+      "kind": "syrup",
+      "step_ml": 15
+    },
+    "blue_curacao_syrup": {
+      "file": "drink/blue_curacao_syrup.svg",
+      "name": {
+        "ar": "سيروب بلو",
+        "en": "Blue syrup"
+      },
+      "category": "liquid",
+      "color": "#1E9BD7",
+      "kind": "syrup",
+      "step_ml": 15
+    },
+    "passion_fruit": {
+      "file": "drink/passion_fruit.svg",
+      "name": {
+        "ar": "باشن فروت",
+        "en": "Passion fruit"
+      },
+      "category": "liquid",
+      "color": "#F2A81D",
+      "kind": "syrup",
+      "step_ml": 20
+    },
+    "marshmallows": {
+      "file": "drink/marshmallows.svg",
+      "name": {
+        "ar": "مارشميلو",
+        "en": "Marshmallows"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "choc_chips": {
+      "file": "drink/choc_chips.svg",
+      "name": {
+        "ar": "رقائق شوكولاتة",
+        "en": "Chocolate chips"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "cocoa_powder": {
+      "file": "drink/cocoa_powder.svg",
+      "name": {
+        "ar": "كاكاو",
+        "en": "Cocoa powder"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "sprinkles": {
+      "file": "drink/sprinkles.svg",
+      "name": {
+        "ar": "سبرينكلز",
+        "en": "Sprinkles"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "orange_slice": {
+      "file": "drink/orange_slice.svg",
+      "name": {
+        "ar": "شريحة برتقال",
+        "en": "Orange slice"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        80
+      ],
+      "anchor": "rim"
+    },
+    "strawberry": {
+      "file": "drink/strawberry.svg",
+      "name": {
+        "ar": "فراولة",
+        "en": "Strawberry"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        80
+      ],
+      "anchor": "rim"
+    },
+    "latte_art_heart": {
+      "file": "drink/latte_art_heart.svg",
+      "name": {
+        "ar": "رسمة قلب",
+        "en": "Latte art heart"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "foam_cap": {
+      "file": "drink/foam_cap.svg",
+      "name": {
+        "ar": "رغوة",
+        "en": "Foam cap"
+      },
+      "category": "topping",
+      "size": [
+        300,
+        70
+      ],
+      "anchor": "rim"
+    },
+    "steam": {
+      "file": "drink/steam.svg",
+      "name": {
+        "ar": "بخار",
+        "en": "Steam"
+      },
+      "category": "effect",
+      "size": [
+        300,
+        130
+      ],
+      "anchor": "rim"
+    },
+    "bubbles": {
+      "file": "drink/bubbles.svg",
+      "name": {
+        "ar": "فقاعات",
+        "en": "Bubbles"
+      },
+      "category": "effect",
+      "size": [
+        300,
+        420
+      ],
+      "overlay": true
+    }
+  }
+}

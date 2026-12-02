@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة الأنيميشن · ابنِ وجبتك</title>
+<style>
+__CSS__
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic","Tajawal","Segoe UI",Tahoma,system-ui,sans-serif;background:#FFF8EE;color:#2A1A12}
+header{position:sticky;top:0;z-index:50;background:#2A1A12;color:#FFF8EE;padding:14px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1}
+header small{opacity:.7;font-weight:400}
+header button,.card button{font:inherit;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+header button{background:#FFF8EE;color:#2A1A12;font-weight:700}
+.sec{padding:8px 20px 0;font-size:15px;font-weight:800;color:#C2410C;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;padding:12px 20px 24px}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 0 #00000010,0 8px 24px #2A1A1210;overflow:hidden;display:flex;flex-direction:column}
+.stage{height:250px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff,#FCEFD9)}
+.meta{padding:10px 14px 14px;display:flex;align-items:center;gap:8px}
+.meta b{display:block;font-size:15px}
+.meta span{display:block;font-size:12px;opacity:.65}
+.meta div{flex:1}
+.meta .num{display:inline-block;font-size:11px;opacity:1}
+.card button{background:#C2410C;color:#fff;font-weight:700;white-space:nowrap}
+.num{background:#2A1A12;color:#fff;border-radius:8px;font-size:11px;padding:2px 7px;margin-inline-end:6px}
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+.pill{background:#2A1A12;color:#fff;border-radius:999px;padding:10px 18px;font-weight:800}
+.price{font-size:40px;font-weight:900;color:#2A1A12;font-variant-numeric:tabular-nums}
+.badge{background:linear-gradient(135deg,#F5B301,#C2410C);color:#fff;border-radius:16px;padding:14px 22px;font-size:22px;font-weight:900}
+.toast{position:absolute;inset-inline:14px;bottom:14px;background:#2A1A12;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700}
+.toast em{font-style:normal;background:#C2410C;border-radius:999px;padding:4px 10px;margin-inline-start:auto}
+.tabs{display:flex;gap:6px;padding:0 12px;width:100%}
+.tabs span{flex:1;height:8px;border-radius:4px;background:#00000014;overflow:hidden;position:relative}
+.tabs span i{position:absolute;inset:0;background:#C2410C}
+.cart{position:absolute;top:12px;inset-inline-end:12px;background:#2A1A12;color:#fff;border-radius:999px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.cart b{position:absolute;top:-4px;inset-inline-end:-4px;background:#C2410C;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center}
+.reelbox{width:200px;height:64px;overflow:hidden;border-radius:14px;background:#2A1A12;color:#fff;font-weight:800;font-size:18px;box-shadow:inset 0 0 0 3px #F5B301}
+.meter{position:absolute;inset-inline-start:22px;bottom:20px;width:14px;height:200px;border-radius:7px;background:#0000000f;overflow:hidden}
+.meter i{position:absolute;inset:auto 0 0 0;background:linear-gradient(#F5B301,#C2410C);border-radius:7px}
+.cm{position:absolute;inset-inline-start:44px;font-weight:900;color:#C2410C}
+.flip{width:160px;height:200px;position:relative}
+.flip>div{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:12px}
+.flip .f{background:#2A1A12;color:#fff}.flip .b{background:#C2410C;color:#fff;transform:rotateY(180deg)}
+.order{background:#fff;border:2px solid #2A1A12;border-radius:14px;padding:10px 14px;font-weight:800;min-width:200px;text-align:center}
+.streak{font-size:46px}
+.stk{position:absolute;inset:0}
+.grillbar{position:absolute;bottom:0;left:0;right:0;height:46px;background:repeating-linear-gradient(90deg,#333 0 18px,#555 18px 22px)}
+.flames{position:absolute;bottom:30px;left:0;right:0;display:flex;justify-content:space-around}
+.flames i{width:26px;height:46px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 70%,#FFE066,#FF8C00 55%,#E8400C);display:block}
+.flames i:nth-child(2n){animation-delay:.15s;height:38px}
+footer{padding:20px;font-size:13px;opacity:.7}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-ar="مكتبة الأنيميشن — ابنِ وجبتك" data-en="Animation library — Build Your Meal">مكتبة الأنيميشن — ابنِ وجبتك <small>(صور تجريبية قابلة للتبديل)</small></h1>
+  <button id="all" data-ar="▶ شغّل الكل" data-en="▶ Play all">▶ شغّل الكل</button>
+  <button id="lang">EN</button>
+</header>
+
+<div id="root"></div>
+<footer data-ar="كل الحركات بتستخدم transform و opacity بس (سريعة على الجوال)، وبتحترم إعداد تقليل الحركة، وبتنقلب تلقائياً بين العربي والإنجليزي." data-en="All motion uses transform/opacity only (fast on phones), respects reduced-motion, and mirrors automatically between Arabic and English."></footer>
+
+<script>
+__JS__
+</script>
+<script>
+const PACK = __PACK__;
+const SVGS = __SVGS__;
+BYO.registerPack(PACK, SVGS);
+const {fx, Stack, Glass, wait} = BYO;
+let LANG = "ar";
+const T = (ar, en) => LANG === "ar" ? ar : en;
+const money = v => T(v.toFixed(3) + " د.أ", "JOD " + v.toFixed(3));
+const CLASSIC = ["board","bun_sesame_bottom","sauce_garlic","lettuce","patty_beef","cheese_cheddar","tomato","onion","pickles","sauce_ketchup","bun_sesame_top"];
+
+/* Each demo: [section, ar, en, desc_ar, desc_en, setup(stage) -> play()] */
+const DEMOS = [
+ ["burger","سقوط الطبقة","Layer drop","الطبقة بتنزل، بترتد، وبتنضغط","Falls, bounces, squashes", s=>{const k=new Stack(s,{width:240});k.add("board","none");k.add("bun_sesame_bottom","none");return async()=>{if(k.layers.length>2)k.layers.splice(2).forEach(l=>l.node.remove());await k.add("patty_beef");}}],
+ ["burger","تركيب كامل","Full build","البرغر بينبني طبقة طبقة","Builds layer by layer", s=>{const k=new Stack(s,{width:240});return async()=>{k.clear();await k.build(CLASSIC,330);}}],
+ ["burger","ذوبان الجبنة","Cheese melt","الجبنة بتنزل وبتسيل على الأطراف","Lands, then drips", s=>{const k=new Stack(s,{width:240});["board","bun_brioche_bottom","patty_beef"].forEach(x=>k.add(x,"none"));return async()=>{if(k.layers.length>3)k.layers.splice(3).forEach(l=>l.node.remove());await k.add("cheese_cheddar");const l=k.layers[3];fx.restart(l.node,"byo-melt");}}],
+ ["burger","عصر الصوص","Sauce squeeze","خط الصوص بينرسم من طرف لطرف","Sauce line draws across", s=>{const k=new Stack(s,{width:240});["board","bun_sesame_bottom","lettuce","patty_beef"].forEach(x=>k.add(x,"none"));const b=document.createElement("div");b.style.cssText="position:absolute;left:50%;top:60px;font-size:42px;margin-left:-20px;z-index:60";b.textContent="🧴";s.appendChild(b);return async()=>{if(k.layers.length>4)k.layers.splice(4).forEach(l=>l.node.remove());fx.restart(b,"byo-bottle");await k.add("sauce_ketchup");}}],
+ ["burger","رفّة الخس","Leaf wiggle","الخضار بتهتز لما تنزل","Veggies wiggle on landing", s=>{const k=new Stack(s,{width:240});["board","bun_sesame_bottom"].forEach(x=>k.add(x,"none"));return async()=>{if(k.layers.length>2)k.layers.splice(2).forEach(l=>l.node.remove());await k.add("lettuce");await k.add("tomato");}}],
+ ["burger","إزالة طبقة","Remove layer","الطبقة بتطير لبرّا والباقي بينزل مكانه","Flies off, the rest settles", s=>{const k=new Stack(s,{width:240});return async()=>{k.clear();["board","bun_sesame_bottom","patty_beef","cheese_cheddar","tomato","onion"].forEach(x=>k.add(x,"none"));await wait(400);await k.remove(3);}}],
+ ["burger","سكرة الخبزة","Top bun slam","الخبزة بتنزل بقوة وبيتناثر فتات","Slams down, crumbs fly", s=>{const k=new Stack(s,{width:240});["board","bun_sesame_bottom","lettuce","patty_beef","cheese_cheddar","tomato"].forEach(x=>k.add(x,"none"));return async()=>{if(k.layers.length>6)k.layers.splice(6).forEach(l=>l.node.remove());await k.add("bun_sesame_top");}}],
+ ["burger","البرغر حيّ","Idle alive","تنفّس خفيف وهو مستني","Gentle breathing while idle", s=>{const k=new Stack(s,{width:220});CLASSIC.forEach(x=>k.add(x,"none"));k.inner.classList.add("byo-breathe");return async()=>fx.restart(k.inner,"byo-breathe")}],
+ ["burger","الشوّاية","On the grill","نار ولمعة وشرار","Flames, glow, sparks", s=>{s.insertAdjacentHTML("beforeend",'<div class="grillbar"></div><div class="flames"><i class="byo-flame"></i><i class="byo-flame"></i><i class="byo-flame"></i><i class="byo-flame"></i><i class="byo-flame"></i></div>');const k=new Stack(s,{width:220});k.inner.style.bottom="60px";k.add("patty_beef","none");return async()=>{fx.restart(k.inner,"byo-glow");fx.sparks(s,26);}}],
+ ["burger","التغليف","Wrap it","ورق المطعم بيطلع ويلف البرغر","Paper rises and wraps", s=>{const k=new Stack(s,{width:220});CLASSIC.forEach(x=>k.add(x,"none"));const w=document.createElement("div");w.style.cssText="position:absolute;left:50%;bottom:0;width:240px;margin-left:-120px;height:150px;z-index:50";w.innerHTML=SVGS.wrap_paper;w.firstElementChild.setAttribute("width","100%");w.firstElementChild.setAttribute("height","100%");w.firstElementChild.setAttribute("preserveAspectRatio","none");s.appendChild(w);return async()=>{fx.restart(w,"byo-wrap");}}],
+ ["burger","عدّاد الطول","Height meter","البرغر بيعلى والعداد معه","Tower meter grows", s=>{const k=new Stack(s,{width:200});s.insertAdjacentHTML("beforeend",'<div class="meter"><i></i></div><div class="cm"></div>');const m=s.querySelector(".meter i"),c=s.querySelector(".cm");return async()=>{k.clear();const L=["board","bun_brioche_bottom","patty_beef","cheese_cheddar","patty_beef","cheese_swiss","beef_bacon","onion_rings_fried","egg","bun_brioche_top"];for(const x of L){k.add(x);const h=k.heightCm();m.style.height=Math.min(100,h*6)+"%";c.style.bottom=Math.min(200,h*12)+20+"px";c.textContent=h+" "+T("سم","cm");await wait(320);}fx.chip(s,T("برج إيفل 🗼","The Tower 🗼"));}}],
+ ["burger","دليل الطبقة الجاية","Ghost guide","خيال الطبقة الجاية (للتدريب)","Shows where the next layer goes (training)", s=>{const k=new Stack(s,{width:240});["board","bun_sesame_bottom","sauce_garlic"].forEach(x=>k.add(x,"none"));let off;return async()=>{off&&off();if(k.layers.length>3)k.layers.splice(3).forEach(l=>l.node.remove());off=k.ghost("lettuce");await wait(1600);off();await k.add("lettuce");}}],
+
+ ["money","عدّاد السعر","Price roll","السعر بيعدّ لفوق","Counts up smoothly", s=>{s.innerHTML='<div class="center"><div class="price">0</div></div>';const p=s.querySelector(".price");let v=3.5;p.textContent=money(v);return async()=>{const n=v+[0.3,0.5,1.5,0.7][Math.floor(Math.random()*4)];fx.countTo(p,v,n,money);v=n;}}],
+ ["money","فقاعة السعر","Price chip","+٠٫٥٠٠ بتطير من المكون","+0.500 floats up", s=>{s.innerHTML='<div class="center"><div class="pill">🧀 '+T("شيدر","Cheddar")+'</div></div>';return async()=>fx.chip(s,"+ "+money(0.3),s.clientWidth/2-40,120)}],
+ ["money","طيران للسلة","Fly to cart","البرغر بيطير للسلة والعداد بينط","Item flies to the cart, badge bumps", s=>{s.innerHTML='<div class="cart">🛒<b>0</b></div>';const k=new Stack(s,{width:150});CLASSIC.forEach(x=>k.add(x,"none"));k.el.querySelector("div").style.top="60px";return async()=>{const c=s.querySelector(".cart");await fx.flyTo(k.inner,c,k.inner.innerHTML);const b=c.querySelector("b");b.textContent=+b.textContent+1;}}],
+ ["money","عرض البيع الإضافي","Upsell toast","«خليها دبل؟» بيطلع من تحت","“Make it a double?” slides up", s=>{return async()=>{s.innerHTML='<div class="toast byo-toast">🍔 '+T("خليها دبل بـ ١٫٥٠٠ بس؟","Make it a double for 1.500?")+'<em>'+T("أكيد","Yes")+'</em></div>'}}],
+ ["money","زر فاجئني","Surprise me","ماكينة الحظ بتختار برغر","Slot machine picks a burger", s=>{s.innerHTML='<div class="center"><div class="reelbox"><div class="reel"></div></div></div>';const items=()=>[T("الكلاسيك","Classic"),T("الوحش","Monster"),T("الأسود","Black"),T("الحار","Spicy"),T("الصحّي","Green")];return async()=>{const r=s.querySelector(".reel");await fx.slot(r,items(),Math.floor(Math.random()*5));fx.confetti(s,30)}}],
+
+ ["game","احتفال","Confetti","قصاصات ملونة عند الطلب","Celebration burst", s=>{s.innerHTML='<div class="center"><div class="pill">'+T("تم الطلب! 🎉","Order placed! 🎉")+'</div></div>';return async()=>fx.confetti(s)}],
+ ["game","لقب مضحك","Fun title","«وحش الجبنة» بينط مع لمعة","“Cheese Monster” pops with shine", s=>{return async()=>{s.innerHTML='<div class="center"><div class="badge byo-pop byo-shine">'+T("وحش الجبنة 🧀","Cheese Monster 🧀")+'</div></div>'}}],
+ ["game","شريط الخطوات","Step progress","الخطوة بتتعبّى لما تخلص","Fills as each step completes", s=>{s.innerHTML='<div class="center"><div class="tabs">'+"<span><i></i></span>".repeat(7)+'</div><div class="pill" style="margin-top:12px"></div></div>';return async()=>{const t=[...s.querySelectorAll(".tabs i")];t.forEach(i=>i.style.transform="scaleX(0)");const p=s.querySelector(".pill");for(let i=0;i<t.length;i++){fx.restart(t[i],"byo-fill");p.textContent=T("الخطوة ","Step ")+(i+1)+" / 7";await wait(380);}}}],
+ ["game","قلب الكرت","Share card flip","كرت «برغري» بينقلب للمشاركة","“My burger” card flips to share", s=>{s.innerHTML='<div class="center"><div class="flip"><div class="f">🍔<br>'+T("برغر أبو سند","Abu Sanad’s Burger")+'</div><div class="b">'+T("شارك على الستوري ↗","Share to story ↗")+'</div></div></div>';let on=false;return async()=>{const f=s.querySelector(".flip");on=!on;f.style.transition="transform .8s cubic-bezier(.16,1,.3,1)";f.style.transformStyle="preserve-3d";f.style.transform=on?"rotateY(180deg)":"rotateY(0)";}}],
+
+ ["drink","صبّ السائل","Pour","المشروب بينصب والمستوى بيعلى بموجة","Stream pours, level rises with a wave", s=>{const g=new Glass(s,"glass");return async()=>{g.reset();await g.pour("orange_juice",300,1600);}}],
+ ["drink","طبقات اللاتيه","Layered latte","سيروب، ثلج، حليب، إسبريسو","Syrup, ice, milk, espresso", s=>{const g=new Glass(s,"glass");return async()=>{g.reset();await g.pour("syrup_caramel",20,500);await g.ice(5);await g.pour("milk",220,1200);await g.pour("espresso",60,900);g.topping("caramel_drizzle");}}],
+ ["drink","نزول الثلج","Ice drop","مكعبات بتنزل مع رشّة","Cubes drop with a splash", s=>{const g=new Glass(s,"glass");g.pour("lemon_mint",280,1);return async()=>{g.ov.querySelectorAll("g").forEach(n=>n.remove());await g.ice(6);}}],
+ ["drink","فقاعات","Fizz","فقاعات طالعة للمشروبات الغازية","Rising bubbles for sparkling drinks", s=>{const g=new Glass(s,"glass");return async()=>{g.reset();await g.pour("cola",320,1000);g.bubbles(true,22);}}],
+ ["drink","كريمة","Whipped cream","الكريمة بتلف وبتكبر فوق","Swirls up on top", s=>{const g=new Glass(s,"glass");g.pour("hot_chocolate",330,1);return async()=>{g.tops.innerHTML="";g.topping("whipped_cream");await wait(500);g.topping("cocoa_powder");}}],
+ ["drink","بخار","Steam","بخار للمشروبات السخنة","Steam for hot drinks", s=>{const g=new Glass(s,"mug");return async()=>{g.reset();await g.pour("karak_tea",260,900);g.steam(true);}}],
+ ["drink","ليمون ونعنع","Lemon mint","الثلج، الليمون، النعنع والشريحة","Ice, lemon-mint, mint, rim slice", s=>{const g=new Glass(s,"glass");return async()=>{g.reset();await g.ice(5);await g.pour("lemon_mint",300,1300);g.topping("mint_leaves");await wait(300);g.topping("lemon_slice");}}],
+
+ ["train","صح ✓","Correct","توهج أخضر لما الخطوة صح","Green pulse on a correct step", s=>{s.innerHTML='<div class="center"><div class="order" style="border-color:#16A34A">✓ '+T("الخس بمكانه","Lettuce in place")+'</div></div>';return async()=>fx.ok(s.querySelector(".order"))}],
+ ["train","غلط ✗","Wrong","اهتزاز ووميض أحمر مع النصيحة","Shake + red flash + tip", s=>{s.innerHTML='<div class="center"><div class="order" style="border-color:#DC2626">✗ '+T("الصوص لازم تحت الخس","Sauce goes under the lettuce")+'</div></div>';return async()=>fx.bad(s)}],
+ ["train","مؤقت الطلب","Order timer","حلقة بتخلص، وآخر ٥ ثواني بتنبض","Ring drains; last 5s pulse", s=>{s.innerHTML='<div class="center"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="54" fill="none" stroke="#0001" stroke-width="12"/><circle class="r" cx="65" cy="65" r="54" fill="none" stroke="#C2410C" stroke-width="12" stroke-linecap="round" transform="rotate(-90 65 65)"/><text class="n" x="65" y="76" text-anchor="middle" font-size="34" font-weight="900" fill="#2A1A12">10</text></svg></div>';let iv;return async()=>{clearInterval(iv);const c=s.querySelector(".r"),n=s.querySelector(".n");fx.ring(c,10);let t=10;n.textContent=t;n.classList.remove("byo-urgent");iv=setInterval(()=>{t--;n.textContent=t;if(t===5)n.classList.add("byo-urgent");if(t<=0)clearInterval(iv);},1000);}}],
+ ["train","نتيجة بالنجوم","Star score","النجوم بتطلع وحدة ورا التانية","Stars reveal one by one", s=>{s.innerHTML='<div class="center"><div class="st"></div><div class="pill"></div></div>';return async()=>{const n=1+Math.floor(Math.random()*3);s.querySelector(".pill").textContent=T("النتيجة ","Score ")+(60+n*13)+"%";fx.stars(s.querySelector(".st"),n);}}],
+ ["train","سلسلة الصح","Streak","نار بتكبر مع كل طلب صح ورا بعض","Flame grows with each correct order", s=>{s.innerHTML='<div class="center"><div class="streak byo-flicker">🔥</div><div class="pill">x<span>1</span></div></div>';let n=1;return async()=>{n=n%10+1;s.querySelector(".pill span").textContent=n;const f=s.querySelector(".streak");f.style.fontSize=36+n*5+"px";fx.restart(s.querySelector(".pill"),"byo-pop");}}],
+ ["train","شارة جديدة","Badge unlock","«أتقنت الكلاسيك» مع احتفال","“Classic mastered” with celebration", s=>{return async()=>{s.innerHTML='<div class="center"><div class="badge byo-pop byo-shine">🏅 '+T("أتقنت الكلاسيك","Classic mastered")+'</div></div>';fx.confetti(s,40)}}],
+ ["train","طلب ساعة الذروة","Rush order card","الطلب بيطلع مع التعديلات","Order slides in with modifiers", s=>{return async()=>{s.innerHTML='<div class="center"><div class="order byo-toast">#27 · '+T("كلاسيك","Classic")+'<br><span style="color:#DC2626">'+T("بدون بصل · جبنة زيادة","No onion · Extra cheese")+'</span></div></div>'}}],
+];
+
+const SECT = {burger:["البرغر","Burger"],money:["السعر والطلب","Price & ordering"],game:["لعب ومكافآت","Play & rewards"],drink:["المشروبات","Drinks"],train:["وضع التدريب","Training mode"]};
+let players = [];
+function render(){
+  const root=document.getElementById("root");root.innerHTML="";players=[];let sec="",grid,i=0;
+  for(const [s,ar,en,dar,den,setup] of DEMOS){
+    if(s!==sec){sec=s;root.insertAdjacentHTML("beforeend",`<div class="sec">${T(...SECT[s])}</div>`);grid=document.createElement("div");grid.className="grid";root.appendChild(grid);}
+    i++;const c=document.createElement("div");c.className="card";
+    c.innerHTML=`<div class="stage"></div><div class="meta"><div><b><span class="num">${i}</span>${T(ar,en)}</b><span>${T(dar,den)}</span></div><button>${T("شغّل ▶","Play ▶")}</button></div>`;
+    grid.appendChild(c);const st=c.querySelector(".stage");
+    let play;try{play=setup(st);}catch(e){console.error(ar,e);}
+    const btn=c.querySelector("button");btn.onclick=()=>play&&play();players.push(()=>play&&play());
+  }
+  document.querySelectorAll("[data-ar]").forEach(n=>n.textContent=n.dataset[LANG]);
+}
+document.getElementById("lang").onclick=()=>{LANG=LANG==="ar"?"en":"ar";document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";document.getElementById("lang").textContent=LANG==="ar"?"EN":"عربي";render();};
+document.getElementById("all").onclick=async()=>{for(const p of players){p();await wait(120);}};
+render();
+setTimeout(()=>players.forEach(p=>p()),400);
+</script>
+</body>
+</html>

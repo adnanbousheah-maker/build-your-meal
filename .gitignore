@@ -1,0 +1,23 @@
+# deps
+/node_modules
+/.pnp
+.pnp.*
+
+# build output
+/.next/
+/out/
+/coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# generated: copied from assets/packs at dev/build time
+/public/packs/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+pnpm-debug.log*
+.env*
+.vercel
+/share/

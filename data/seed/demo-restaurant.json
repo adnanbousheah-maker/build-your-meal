@@ -1,0 +1,1156 @@
+{
+  "_comment": "Demo restaurant seed. Prices are integers in the currency's minor unit (JOD has 3 decimals: 1.250 JOD = 1250). Every ingredient points to an asset key in assets/packs/<pack>/manifest.json, so changing the pack changes the look without touching data.",
+  "restaurant": {
+    "slug": "burger-lab",
+    "name": {
+      "ar": "برغر لاب",
+      "en": "Burger Lab"
+    },
+    "tagline": {
+      "ar": "عبدون · مفتوح لحد ١٢ بالليل",
+      "en": "Abdoun · Open till midnight"
+    },
+    "branch": {
+      "ar": "عبدون",
+      "en": "Abdoun"
+    },
+    "logo": null,
+    "currency": "JOD",
+    "currency_minor_units": 3,
+    "default_locale": "ar",
+    "locales": [
+      "ar",
+      "en"
+    ],
+    "asset_pack": "flat-warm",
+    "theme": {
+      "primary": "#C2410C",
+      "ink": "#2A1A12",
+      "paper": "#FFF8EE"
+    },
+    "free_delivery_threshold": 8000
+  },
+  "ingredients": [
+    {
+      "key": "bun_sesame",
+      "asset_top": "bun_sesame_top",
+      "asset_bottom": "bun_sesame_bottom",
+      "category": "bun",
+      "price": 0,
+      "name": {
+        "ar": "خبز سمسم",
+        "en": "Sesame bun"
+      }
+    },
+    {
+      "key": "bun_brioche",
+      "asset_top": "bun_brioche_top",
+      "asset_bottom": "bun_brioche_bottom",
+      "category": "bun",
+      "price": 250,
+      "name": {
+        "ar": "بريوش",
+        "en": "Brioche"
+      }
+    },
+    {
+      "key": "bun_black",
+      "asset_top": "bun_black_top",
+      "asset_bottom": "bun_black_bottom",
+      "category": "bun",
+      "price": 350,
+      "name": {
+        "ar": "خبز أسود",
+        "en": "Black bun"
+      }
+    },
+    {
+      "key": "patty_beef",
+      "asset": "patty_beef",
+      "category": "protein",
+      "price": 0,
+      "extra_price": 1500,
+      "name": {
+        "ar": "لحمة بقر",
+        "en": "Beef patty"
+      }
+    },
+    {
+      "key": "patty_chicken_crispy",
+      "asset": "patty_chicken_crispy",
+      "category": "protein",
+      "price": 0,
+      "extra_price": 1300,
+      "name": {
+        "ar": "دجاج كرسبي",
+        "en": "Crispy chicken"
+      }
+    },
+    {
+      "key": "patty_veggie",
+      "asset": "patty_veggie",
+      "category": "protein",
+      "price": 0,
+      "extra_price": 1200,
+      "name": {
+        "ar": "نباتي",
+        "en": "Veggie"
+      }
+    },
+    {
+      "key": "cheese_cheddar",
+      "asset": "cheese_cheddar",
+      "category": "cheese",
+      "price": 300,
+      "name": {
+        "ar": "شيدر",
+        "en": "Cheddar"
+      }
+    },
+    {
+      "key": "cheese_swiss",
+      "asset": "cheese_swiss",
+      "category": "cheese",
+      "price": 350,
+      "name": {
+        "ar": "سويسري",
+        "en": "Swiss"
+      }
+    },
+    {
+      "key": "cheese_mozzarella",
+      "asset": "cheese_mozzarella",
+      "category": "cheese",
+      "price": 350,
+      "name": {
+        "ar": "موزاريلا",
+        "en": "Mozzarella"
+      }
+    },
+    {
+      "key": "cheese_halloumi",
+      "asset": "cheese_halloumi",
+      "category": "cheese",
+      "price": 500,
+      "name": {
+        "ar": "حلوم مشوي",
+        "en": "Grilled halloumi"
+      }
+    },
+    {
+      "key": "lettuce",
+      "asset": "lettuce",
+      "category": "veg",
+      "price": 0,
+      "name": {
+        "ar": "خس",
+        "en": "Lettuce"
+      }
+    },
+    {
+      "key": "tomato",
+      "asset": "tomato",
+      "category": "veg",
+      "price": 0,
+      "name": {
+        "ar": "بندورة",
+        "en": "Tomato"
+      }
+    },
+    {
+      "key": "onion",
+      "asset": "onion",
+      "category": "veg",
+      "price": 0,
+      "name": {
+        "ar": "بصل",
+        "en": "Onion"
+      }
+    },
+    {
+      "key": "pickles",
+      "asset": "pickles",
+      "category": "veg",
+      "price": 0,
+      "name": {
+        "ar": "مخلل",
+        "en": "Pickles"
+      }
+    },
+    {
+      "key": "jalapeno",
+      "asset": "jalapeno",
+      "category": "veg",
+      "price": 150,
+      "name": {
+        "ar": "هالبينو",
+        "en": "Jalapeño"
+      }
+    },
+    {
+      "key": "mushroom",
+      "asset": "mushroom",
+      "category": "veg",
+      "price": 300,
+      "name": {
+        "ar": "فطر",
+        "en": "Mushroom"
+      }
+    },
+    {
+      "key": "sauce_ketchup",
+      "asset": "sauce_ketchup",
+      "category": "sauce",
+      "price": 0,
+      "name": {
+        "ar": "كاتشب",
+        "en": "Ketchup"
+      }
+    },
+    {
+      "key": "sauce_mayo",
+      "asset": "sauce_mayo",
+      "category": "sauce",
+      "price": 0,
+      "name": {
+        "ar": "مايونيز",
+        "en": "Mayonnaise"
+      }
+    },
+    {
+      "key": "sauce_garlic",
+      "asset": "sauce_garlic",
+      "category": "sauce",
+      "price": 0,
+      "name": {
+        "ar": "صوص الثوم",
+        "en": "Garlic sauce"
+      }
+    },
+    {
+      "key": "sauce_bbq",
+      "asset": "sauce_bbq",
+      "category": "sauce",
+      "price": 100,
+      "name": {
+        "ar": "باربكيو",
+        "en": "BBQ"
+      }
+    },
+    {
+      "key": "sauce_spicy",
+      "asset": "sauce_spicy",
+      "category": "sauce",
+      "price": 100,
+      "name": {
+        "ar": "سبايسي",
+        "en": "Spicy"
+      }
+    },
+    {
+      "key": "sauce_mustard",
+      "asset": "sauce_mustard",
+      "category": "sauce",
+      "price": 0,
+      "name": {
+        "ar": "خردل",
+        "en": "Mustard"
+      }
+    },
+    {
+      "key": "sauce_house",
+      "asset": "sauce_house",
+      "category": "sauce",
+      "price": 150,
+      "name": {
+        "ar": "صوص المطعم السري",
+        "en": "Secret house sauce"
+      }
+    },
+    {
+      "key": "beef_bacon",
+      "asset": "beef_bacon",
+      "category": "extra",
+      "price": 700,
+      "name": {
+        "ar": "بيكون بقري",
+        "en": "Beef bacon"
+      }
+    },
+    {
+      "key": "egg",
+      "asset": "egg",
+      "category": "extra",
+      "price": 400,
+      "name": {
+        "ar": "بيضة مقلية",
+        "en": "Fried egg"
+      }
+    },
+    {
+      "key": "onion_rings_fried",
+      "asset": "onion_rings_fried",
+      "category": "extra",
+      "price": 500,
+      "name": {
+        "ar": "حلقات بصل",
+        "en": "Onion rings"
+      }
+    },
+    {
+      "key": "avocado",
+      "asset": "avocado",
+      "category": "extra",
+      "price": 600,
+      "name": {
+        "ar": "أفوكادو",
+        "en": "Avocado"
+      }
+    }
+  ],
+  "builders": [
+    {
+      "key": "burger",
+      "kind": "stack",
+      "name": {
+        "ar": "ابنِ برغرك",
+        "en": "Build your burger"
+      },
+      "base_price": 3500,
+      "stage_asset": "board",
+      "steps": [
+        {
+          "key": "bun",
+          "title": {
+            "ar": "اختار الخبز",
+            "en": "Pick your bun"
+          },
+          "categories": [
+            "bun"
+          ],
+          "min": 1,
+          "max": 1,
+          "default": [
+            "bun_sesame"
+          ]
+        },
+        {
+          "key": "protein",
+          "title": {
+            "ar": "اختار اللحمة",
+            "en": "Pick your protein"
+          },
+          "categories": [
+            "protein"
+          ],
+          "min": 1,
+          "max": 1,
+          "default": [
+            "patty_beef"
+          ],
+          "count": {
+            "min": 1,
+            "max": 3,
+            "labels": {
+              "ar": [
+                "سنقل",
+                "دبل",
+                "تربل"
+              ],
+              "en": [
+                "Single",
+                "Double",
+                "Triple"
+              ]
+            }
+          },
+          "doneness": {
+            "applies_to": [
+              "patty_beef"
+            ],
+            "options": [
+              {
+                "key": "medium",
+                "ar": "ميديم",
+                "en": "Medium"
+              },
+              {
+                "key": "well",
+                "ar": "ويل دن",
+                "en": "Well done"
+              }
+            ]
+          }
+        },
+        {
+          "key": "cheese",
+          "title": {
+            "ar": "شو الجبنة؟",
+            "en": "Which cheese?"
+          },
+          "categories": [
+            "cheese"
+          ],
+          "min": 0,
+          "max": 3
+        },
+        {
+          "key": "veg",
+          "title": {
+            "ar": "الخضار",
+            "en": "Veggies"
+          },
+          "categories": [
+            "veg"
+          ],
+          "min": 0,
+          "max": 6,
+          "default": [
+            "lettuce",
+            "tomato"
+          ]
+        },
+        {
+          "key": "sauce",
+          "title": {
+            "ar": "الصوصات",
+            "en": "Sauces"
+          },
+          "categories": [
+            "sauce"
+          ],
+          "min": 0,
+          "max": 3
+        },
+        {
+          "key": "extra",
+          "title": {
+            "ar": "إضافات",
+            "en": "Extras"
+          },
+          "categories": [
+            "extra"
+          ],
+          "min": 0,
+          "max": 4
+        },
+        {
+          "key": "meal",
+          "title": {
+            "ar": "كمّلها وجبة؟",
+            "en": "Make it a meal?"
+          },
+          "type": "combo"
+        }
+      ],
+      "auto_stack_order": [
+        "bun_bottom",
+        "sauce",
+        "veg:lettuce",
+        "protein",
+        "cheese",
+        "extra",
+        "veg",
+        "bun_top"
+      ],
+      "_note": "Customer mode stacks in a sensible default order. Training mode uses the restaurant's exact recipe order instead."
+    },
+    {
+      "key": "drink",
+      "kind": "fill",
+      "name": {
+        "ar": "ركّب مشروبك",
+        "en": "Build your drink"
+      },
+      "base_price": 1500,
+      "vessel": "glass_tall",
+      "steps": [
+        {
+          "key": "base",
+          "title": {
+            "ar": "شو بدك تشرب؟",
+            "en": "What are you drinking?"
+          },
+          "type": "preset_pick",
+          "options": [
+            "iced_latte",
+            "limonana",
+            "orange_juice"
+          ]
+        },
+        {
+          "key": "syrup",
+          "title": {
+            "ar": "سيروب؟",
+            "en": "Any syrup?"
+          },
+          "liquids": [
+            "syrup_caramel",
+            "syrup_vanilla",
+            "chocolate_sauce",
+            "strawberry_puree"
+          ],
+          "max": 2,
+          "price_each": 250
+        },
+        {
+          "key": "shots",
+          "title": {
+            "ar": "شوتات إضافية",
+            "en": "Extra shots"
+          },
+          "liquids": [
+            "espresso"
+          ],
+          "max": 2,
+          "price_each": 400,
+          "only_for": [
+            "iced_latte"
+          ]
+        },
+        {
+          "key": "ice",
+          "title": {
+            "ar": "الثلج",
+            "en": "Ice"
+          },
+          "type": "level",
+          "options": [
+            {
+              "key": "none",
+              "ar": "بدون",
+              "en": "None"
+            },
+            {
+              "key": "less",
+              "ar": "قليل",
+              "en": "Light"
+            },
+            {
+              "key": "normal",
+              "ar": "عادي",
+              "en": "Normal"
+            }
+          ]
+        },
+        {
+          "key": "topping",
+          "title": {
+            "ar": "على الوجه",
+            "en": "On top"
+          },
+          "toppings": [
+            "whipped_cream",
+            "caramel_drizzle",
+            "cinnamon",
+            "mint_leaves",
+            "lemon_slice"
+          ],
+          "max": 2,
+          "price_each": 200
+        }
+      ]
+    }
+  ],
+  "drink_presets": {
+    "iced_latte": {
+      "name": {
+        "ar": "آيس لاتيه",
+        "en": "Iced latte"
+      },
+      "price": 2000,
+      "fills": [
+        [
+          "milk",
+          220
+        ],
+        [
+          "espresso",
+          60
+        ]
+      ],
+      "ice": "normal"
+    },
+    "limonana": {
+      "name": {
+        "ar": "ليمون ونعنع",
+        "en": "Lemon mint"
+      },
+      "price": 1750,
+      "fills": [
+        [
+          "lemon_mint",
+          300
+        ]
+      ],
+      "ice": "normal",
+      "toppings": [
+        "mint_leaves"
+      ]
+    },
+    "orange_juice": {
+      "name": {
+        "ar": "عصير برتقال",
+        "en": "Orange juice"
+      },
+      "price": 1750,
+      "fills": [
+        [
+          "orange_juice",
+          300
+        ]
+      ],
+      "ice": "less"
+    }
+  },
+  "combos": [
+    {
+      "key": "meal_classic",
+      "name": {
+        "ar": "وجبة (بطاطا + مشروب غازي)",
+        "en": "Meal (fries + soft drink)"
+      },
+      "price": 1500,
+      "saves": 500
+    },
+    {
+      "key": "meal_signature",
+      "name": {
+        "ar": "وجبة مع مشروب من اختيارك",
+        "en": "Meal with a drink you build"
+      },
+      "price": 2500,
+      "saves": 750,
+      "opens_builder": "drink"
+    }
+  ],
+  "presets": [
+    {
+      "key": "classic",
+      "builder": "burger",
+      "name": {
+        "ar": "الكلاسيك",
+        "en": "The Classic"
+      },
+      "badge": {
+        "ar": "الأكثر طلباً",
+        "en": "Most ordered"
+      },
+      "layers": [
+        "bun_sesame_bottom",
+        "sauce_garlic",
+        "lettuce",
+        "patty_beef",
+        "cheese_cheddar",
+        "tomato",
+        "onion",
+        "pickles",
+        "sauce_ketchup",
+        "bun_sesame_top"
+      ]
+    },
+    {
+      "key": "monster",
+      "builder": "burger",
+      "name": {
+        "ar": "الوحش",
+        "en": "The Monster"
+      },
+      "layers": [
+        "bun_brioche_bottom",
+        "sauce_house",
+        "patty_beef",
+        "cheese_cheddar",
+        "patty_beef",
+        "cheese_swiss",
+        "beef_bacon",
+        "onion_rings_fried",
+        "egg",
+        "bun_brioche_top"
+      ]
+    },
+    {
+      "key": "black_halloumi",
+      "builder": "burger",
+      "name": {
+        "ar": "الأسود بالحلوم",
+        "en": "Black Halloumi"
+      },
+      "layers": [
+        "bun_black_bottom",
+        "sauce_spicy",
+        "lettuce",
+        "patty_chicken_crispy",
+        "cheese_halloumi",
+        "jalapeno",
+        "avocado",
+        "mushroom",
+        "bun_black_top"
+      ]
+    }
+  ],
+  "upsell_rules": [
+    {
+      "key": "go_double",
+      "trigger": {
+        "event": "step_completed",
+        "step": "protein",
+        "when": "count == 1"
+      },
+      "offer": {
+        "action": "set_count",
+        "value": 2
+      },
+      "message": {
+        "ar": "خليها دبل بـ {price} بس؟",
+        "en": "Make it a double for just {price}?"
+      }
+    },
+    {
+      "key": "free_delivery",
+      "trigger": {
+        "event": "cart_changed",
+        "when": "free_delivery_threshold - subtotal <= 1500 && subtotal < free_delivery_threshold"
+      },
+      "offer": {
+        "action": "suggest_item",
+        "value": "fries"
+      },
+      "message": {
+        "ar": "ضيف بطاطا والتوصيل علينا 🚚",
+        "en": "Add fries and delivery is on us 🚚"
+      }
+    },
+    {
+      "key": "make_meal",
+      "trigger": {
+        "event": "before_checkout",
+        "when": "!has_combo"
+      },
+      "offer": {
+        "action": "open_step",
+        "value": "meal"
+      },
+      "message": {
+        "ar": "كمّلها وجبة ووفّر {saves}",
+        "en": "Make it a meal and save {saves}"
+      }
+    }
+  ],
+  "fun_titles": [
+    {
+      "key": "cheese_monster",
+      "when": "count(category=='cheese') >= 3",
+      "title": {
+        "ar": "وحش الجبنة 🧀",
+        "en": "Cheese Monster 🧀"
+      }
+    },
+    {
+      "key": "starving",
+      "when": "protein_count >= 3",
+      "title": {
+        "ar": "الجوعان الرسمي",
+        "en": "Officially Starving"
+      }
+    },
+    {
+      "key": "green",
+      "when": "count(category=='veg') >= 5",
+      "title": {
+        "ar": "الصحّي",
+        "en": "The Healthy One"
+      }
+    },
+    {
+      "key": "fire",
+      "when": "has('jalapeno') && has('sauce_spicy')",
+      "title": {
+        "ar": "نار يا حبيبي 🔥",
+        "en": "On Fire 🔥"
+      }
+    },
+    {
+      "key": "tower",
+      "when": "stack_height_cm >= 14",
+      "title": {
+        "ar": "برج إيفل",
+        "en": "The Tower"
+      }
+    }
+  ],
+  "training": {
+    "_comment": "Staff-only. 'layers' is the exact order the restaurant wants, bottom to top. 'qty' matters: two slices of tomato is not three. 'tips' are shown when a trainee gets that step wrong.",
+    "levels": [
+      {
+        "key": "learn",
+        "name": {
+          "ar": "تعلّم",
+          "en": "Learn"
+        },
+        "recipe_visible": true,
+        "timer": false,
+        "pass_score": 0
+      },
+      {
+        "key": "practice",
+        "name": {
+          "ar": "تمرّن",
+          "en": "Practice"
+        },
+        "recipe_visible": false,
+        "hints": 2,
+        "timer": false,
+        "pass_score": 80
+      },
+      {
+        "key": "rush",
+        "name": {
+          "ar": "ساعة الذروة",
+          "en": "Rush hour"
+        },
+        "recipe_visible": false,
+        "hints": 0,
+        "timer": true,
+        "orders": 5,
+        "seconds_per_order": 45,
+        "modifiers": true,
+        "pass_score": 85
+      }
+    ],
+    "scoring": {
+      "correct_layer": 10,
+      "wrong_order": -5,
+      "wrong_qty": -5,
+      "missing": -10,
+      "extra": -8,
+      "hint_used": -3,
+      "time_bonus_per_sec_left": 1
+    },
+    "recipes": [
+      {
+        "key": "classic",
+        "builder": "burger",
+        "name": {
+          "ar": "برغر الكلاسيك",
+          "en": "Classic Burger"
+        },
+        "layers": [
+          {
+            "asset": "bun_sesame_bottom",
+            "qty": 1
+          },
+          {
+            "asset": "sauce_garlic",
+            "qty": 1,
+            "tip": {
+              "ar": "الصوص بينحط على الخبزة مباشرة وتحت الخس، عشان الخس يحمي الخبزة من الرطوبة.",
+              "en": "Sauce goes straight on the bun, under the lettuce, so the lettuce shields the bun from moisture."
+            }
+          },
+          {
+            "asset": "lettuce",
+            "qty": 1
+          },
+          {
+            "asset": "patty_beef",
+            "qty": 1
+          },
+          {
+            "asset": "cheese_cheddar",
+            "qty": 1,
+            "tip": {
+              "ar": "الجبنة فوق اللحمة وهي سخنة عشان تذوب.",
+              "en": "Cheese goes on the patty while it's hot so it melts."
+            }
+          },
+          {
+            "asset": "tomato",
+            "qty": 2,
+            "tip": {
+              "ar": "شريحتين بندورة بالضبط.",
+              "en": "Exactly two tomato slices."
+            }
+          },
+          {
+            "asset": "onion",
+            "qty": 1
+          },
+          {
+            "asset": "pickles",
+            "qty": 4,
+            "tip": {
+              "ar": "٤ شرايح مخلل موزّعة على الأطراف.",
+              "en": "Four pickle slices, spread to the edges."
+            }
+          },
+          {
+            "asset": "sauce_ketchup",
+            "qty": 1
+          },
+          {
+            "asset": "bun_sesame_top",
+            "qty": 1
+          }
+        ]
+      },
+      {
+        "key": "black_halloumi",
+        "builder": "burger",
+        "name": {
+          "ar": "الأسود بالحلوم",
+          "en": "Black Halloumi"
+        },
+        "layers": [
+          {
+            "asset": "bun_black_bottom",
+            "qty": 1
+          },
+          {
+            "asset": "sauce_spicy",
+            "qty": 1
+          },
+          {
+            "asset": "lettuce",
+            "qty": 1
+          },
+          {
+            "asset": "patty_chicken_crispy",
+            "qty": 1
+          },
+          {
+            "asset": "cheese_halloumi",
+            "qty": 1,
+            "tip": {
+              "ar": "الحلوم بينشوى لحاله قبل التركيب.",
+              "en": "Grill the halloumi separately before assembly."
+            }
+          },
+          {
+            "asset": "jalapeno",
+            "qty": 1
+          },
+          {
+            "asset": "avocado",
+            "qty": 1
+          },
+          {
+            "asset": "mushroom",
+            "qty": 1
+          },
+          {
+            "asset": "bun_black_top",
+            "qty": 1
+          }
+        ]
+      },
+      {
+        "key": "iced_caramel_latte",
+        "builder": "drink",
+        "name": {
+          "ar": "آيس كراميل لاتيه",
+          "en": "Iced Caramel Latte"
+        },
+        "steps": [
+          {
+            "do": "fill",
+            "liquid": "syrup_caramel",
+            "ml": 20,
+            "tolerance_ml": 5,
+            "tip": {
+              "ar": "السيروب أول إشي بقاع الكاسة، ٢٠ مل (مضختين).",
+              "en": "Syrup first at the bottom: 20 ml (two pumps)."
+            }
+          },
+          {
+            "do": "add",
+            "item": "ice",
+            "level": "normal",
+            "tip": {
+              "ar": "الثلج قبل الحليب عشان الإسبريسو يطفو وتطلع الطبقات.",
+              "en": "Ice before milk so the espresso floats and the layers show."
+            }
+          },
+          {
+            "do": "fill",
+            "liquid": "milk",
+            "ml": 220,
+            "tolerance_ml": 20
+          },
+          {
+            "do": "fill",
+            "liquid": "espresso",
+            "ml": 60,
+            "tolerance_ml": 5,
+            "tip": {
+              "ar": "دبل شوت (٦٠ مل) بيتصب على الآخر وببطء.",
+              "en": "Double shot (60 ml), poured last and slowly."
+            }
+          },
+          {
+            "do": "top",
+            "item": "caramel_drizzle"
+          }
+        ]
+      },
+      {
+        "key": "limonana",
+        "builder": "drink",
+        "name": {
+          "ar": "ليمون ونعنع",
+          "en": "Lemon Mint"
+        },
+        "steps": [
+          {
+            "do": "add",
+            "item": "ice",
+            "level": "normal"
+          },
+          {
+            "do": "fill",
+            "liquid": "lemon_mint",
+            "ml": 300,
+            "tolerance_ml": 20
+          },
+          {
+            "do": "top",
+            "item": "mint_leaves"
+          },
+          {
+            "do": "top",
+            "item": "lemon_slice",
+            "tip": {
+              "ar": "شريحة الليمون على طرف الكاسة، مش جوّا.",
+              "en": "Lemon slice on the rim, not inside."
+            }
+          }
+        ]
+      }
+    ],
+    "rush_modifiers": [
+      {
+        "key": "no_onion",
+        "label": {
+          "ar": "بدون بصل",
+          "en": "No onion"
+        },
+        "remove": [
+          "onion"
+        ]
+      },
+      {
+        "key": "extra_cheese",
+        "label": {
+          "ar": "جبنة زيادة",
+          "en": "Extra cheese"
+        },
+        "add": [
+          {
+            "asset": "cheese_cheddar",
+            "after": "cheese_cheddar"
+          }
+        ]
+      },
+      {
+        "key": "no_pickles",
+        "label": {
+          "ar": "بدون مخلل",
+          "en": "No pickles"
+        },
+        "remove": [
+          "pickles"
+        ]
+      },
+      {
+        "key": "less_ice",
+        "label": {
+          "ar": "ثلج خفيف",
+          "en": "Light ice"
+        },
+        "set": {
+          "ice": "less"
+        }
+      }
+    ]
+  },
+  "sides": [
+    {
+      "key": "fries",
+      "name": {
+        "ar": "بطاطا مقلية",
+        "en": "Fries"
+      },
+      "price": 1000
+    },
+    {
+      "key": "onion_rings_side",
+      "name": {
+        "ar": "حلقات بصل",
+        "en": "Onion rings"
+      },
+      "price": 1250
+    },
+    {
+      "key": "soft_drink",
+      "name": {
+        "ar": "مشروب غازي",
+        "en": "Soft drink"
+      },
+      "price": 750
+    }
+  ],
+  "staff": [
+    {
+      "key": "laith",
+      "name": {
+        "ar": "ليث",
+        "en": "Laith"
+      },
+      "role": "chef",
+      "shift": {
+        "ar": "وردية المسا",
+        "en": "Evening shift"
+      },
+      "assigned": [
+        "classic",
+        "black_halloumi",
+        "iced_caramel_latte",
+        "limonana"
+      ]
+    },
+    {
+      "key": "rahaf",
+      "name": {
+        "ar": "رهف",
+        "en": "Rahaf"
+      },
+      "role": "barista",
+      "shift": {
+        "ar": "وردية الصبح",
+        "en": "Morning shift"
+      },
+      "assigned": [
+        "classic",
+        "black_halloumi",
+        "iced_caramel_latte",
+        "limonana"
+      ]
+    },
+    {
+      "key": "yazan",
+      "name": {
+        "ar": "يزن",
+        "en": "Yazan"
+      },
+      "role": "new",
+      "shift": {
+        "ar": "وردية المسا",
+        "en": "Evening shift"
+      },
+      "assigned": [
+        "classic",
+        "limonana"
+      ]
+    }
+  ]
+}

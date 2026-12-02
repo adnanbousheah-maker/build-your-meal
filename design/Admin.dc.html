@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوحة المدير</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C2410C}a:hover{color:#9A3412}
+</style>
+</helmet>
+<div dir="rtl" style="min-height: 900px; box-sizing: border-box; background: #F7F3EE; color: #2A1A12; font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; display: flex; flex-wrap: wrap">
+  <nav style="flex: 1 1 220px; max-width: 260px; background: #2A1A12; color: #FFF8EE; padding: 22px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+    <b style="font-size: 20px; padding: 0 10px 16px">برغر لاب · الإدارة</b>
+    <a href="#" style="height: 44px; border-radius: 12px; background: #C2410C; color: #fff; text-decoration: none; display: flex; align-items: center; padding: 0 12px; font-weight: 700">نظرة عامة</a>
+    <a href="#" style="height: 44px; border-radius: 12px; color: #E9DCCB; text-decoration: none; display: flex; align-items: center; padding: 0 12px">المنيو والأسعار</a>
+    <a href="#" style="height: 44px; border-radius: 12px; color: #E9DCCB; text-decoration: none; display: flex; align-items: center; padding: 0 12px">وصفات التدريب</a>
+    <a href="#" style="height: 44px; border-radius: 12px; color: #E9DCCB; text-decoration: none; display: flex; align-items: center; padding: 0 12px">الموظفين</a>
+    <a href="#" style="height: 44px; border-radius: 12px; color: #E9DCCB; text-decoration: none; display: flex; align-items: center; padding: 0 12px">صور المكونات</a>
+    <a href="#" style="height: 44px; border-radius: 12px; color: #E9DCCB; text-decoration: none; display: flex; align-items: center; padding: 0 12px">التقارير</a>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 26px clamp(16px, 3vw, 36px); box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; max-width: 1100px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+      <div style="flex: 1 1 300px">
+        <div style="font-size: 13px; color: #6B5446">اليوم · الأربعاء · بيانات تجريبية</div>
+        <h1 style="margin: 2px 0 0; font-size: 30px; line-height: 1.15">١٤٢ طلب، و«الدبل» زاد الفاتورة ١٨٪</h1>
+      </div>
+      <button style="height: 46px; padding: 0 20px; border-radius: 23px; border: 0; background: #C2410C; color: #fff; font: 700 15px 'IBM Plex Sans Arabic', sans-serif">انشر تعديلات المنيو (٣)</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+      <div style="background: #fff; border-radius: 20px; padding: 16px"><div style="font-size: 13px; color: #6B5446">طلبات اليوم</div><b style="font-size: 30px">١٤٢</b><div style="font-size: 13px; color: #15803D; font-weight: 700">+١٢٪ عن الأسبوع الماضي</div></div>
+      <div style="background: #fff; border-radius: 20px; padding: 16px"><div style="font-size: 13px; color: #6B5446">معدّل الفاتورة</div><b style="font-size: 30px">٦٫٩٢٠</b><div style="font-size: 13px; color: #15803D; font-weight: 700">+١٫٠٥٠ د.أ</div></div>
+      <div style="background: #fff; border-radius: 20px; padding: 16px"><div style="font-size: 13px; color: #6B5446">قبول عروض الإضافة</div><b style="font-size: 30px">٣٤٪</b><div style="font-size: 13px; color: #6B5446">«دبل لحمة» الأعلى</div></div>
+      <div style="background: #fff; border-radius: 20px; padding: 16px"><div style="font-size: 13px; color: #6B5446">جاهزية الموظفين</div><b style="font-size: 30px">٧٨٪</b><div style="font-size: 13px; color: #B45309; font-weight: 700">٢ لسا ما أتقنوا الأسود</div></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px">
+      <div style="flex: 2 1 420px; background: #fff; border-radius: 20px; padding: 18px; min-width: 0">
+        <b style="font-size: 16px">الطلبات حسب الساعة</b>
+        <div style="display: flex; align-items: flex-end; gap: 8px; height: 180px; margin-top: 14px; direction: ltr">
+          <div style="flex: 1; height: 18%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 26%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 52%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 40%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 34%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 58%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 88%; background: #C2410C; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 100%; background: #C2410C; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 72%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+          <div style="flex: 1; height: 44%; background: #F3D9C2; border-radius: 6px 6px 0 0"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B5446; margin-top: 6px; direction: ltr"><span>12</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+        <div style="font-size: 13px; color: #6B5446; margin-top: 6px">الذروة بين ٨ و١٠ بالليل، وهاد وقت تدريب «ساعة الذروة».</div>
+      </div>
+      <div style="flex: 1 1 260px; background: #fff; border-radius: 20px; padding: 18px; min-width: 0">
+        <b style="font-size: 16px">أكثر الإضافات</b>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; font-size: 14px">
+          <div><div style="display: flex; justify-content: space-between"><span>شيدر</span><b>٧١٪</b></div><div style="height: 8px; border-radius: 4px; background: #F3EDE6"><div style="width: 71%; height: 100%; border-radius: 4px; background: #C2410C"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><span>دبل لحمة</span><b>٤٢٪</b></div><div style="height: 8px; border-radius: 4px; background: #F3EDE6"><div style="width: 42%; height: 100%; border-radius: 4px; background: #C2410C"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><span>حلوم</span><b>٢٨٪</b></div><div style="height: 8px; border-radius: 4px; background: #F3EDE6"><div style="width: 28%; height: 100%; border-radius: 4px; background: #C2410C"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><span>صوص المطعم</span><b>٢٥٪</b></div><div style="height: 8px; border-radius: 4px; background: #F3EDE6"><div style="width: 25%; height: 100%; border-radius: 4px; background: #C2410C"></div></div></div>
+          <div><div style="display: flex; justify-content: space-between"><span>حلقات بصل</span><b>١٩٪</b></div><div style="height: 8px; border-radius: 4px; background: #F3EDE6"><div style="width: 19%; height: 100%; border-radius: 4px; background: #C2410C"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #fff; border-radius: 20px; padding: 18px; overflow-x: auto">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 16px">تدريب الموظفين</b><a href="#" style="font-size: 14px; font-weight: 700">عيّن وصفة</a></div>
+      <table style="width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; min-width: 560px">
+        <thead><tr style="color: #6B5446; text-align: start"><th style="text-align: start; padding: 8px 6px; font-weight: 500">الموظف</th><th style="text-align: start; padding: 8px 6px; font-weight: 500">الكلاسيك</th><th style="text-align: start; padding: 8px 6px; font-weight: 500">الأسود بالحلوم</th><th style="text-align: start; padding: 8px 6px; font-weight: 500">اللاتيه</th><th style="text-align: start; padding: 8px 6px; font-weight: 500">آخر تمرين</th></tr></thead>
+        <tbody>
+          <tr style="border-top: 1px solid #F3EDE6"><td style="padding: 10px 6px; font-weight: 700">ليث</td><td style="padding: 10px 6px; color: #15803D; font-weight: 700">أتقن · ٩٦٪</td><td style="padding: 10px 6px; color: #B45309">تمرّن · ٦٢٪</td><td style="padding: 10px 6px; color: #15803D">جاهز</td><td style="padding: 10px 6px; color: #6B5446">قبل ساعة</td></tr>
+          <tr style="border-top: 1px solid #F3EDE6"><td style="padding: 10px 6px; font-weight: 700">رهف</td><td style="padding: 10px 6px; color: #15803D; font-weight: 700">أتقنت · ٩١٪</td><td style="padding: 10px 6px; color: #15803D; font-weight: 700">أتقنت · ٨٨٪</td><td style="padding: 10px 6px; color: #15803D; font-weight: 700">أتقنت</td><td style="padding: 10px 6px; color: #6B5446">اليوم</td></tr>
+          <tr style="border-top: 1px solid #F3EDE6"><td style="padding: 10px 6px; font-weight: 700">يزن (جديد)</td><td style="padding: 10px 6px; color: #B45309">تعلّم</td><td style="padding: 10px 6px; color: #B91C1C">ما بلّش</td><td style="padding: 10px 6px; color: #B91C1C">ما بلّش</td><td style="padding: 10px 6px; color: #6B5446">أمس</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
