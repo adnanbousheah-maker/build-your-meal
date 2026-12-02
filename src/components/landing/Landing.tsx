@@ -17,6 +17,7 @@ import {
 import { useT, type MessageKey } from "@/i18n";
 import { useDemo } from "@/store/demo";
 import { MODE_ROUTES, useUi, type SoonKey } from "@/lib/ui";
+import { TOUR_STEPS, useTour } from "@/lib/tour";
 import { useMedia } from "@/lib/hooks";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { LangToggle } from "@/components/ui/LangToggle";
@@ -31,6 +32,7 @@ export function Landing() {
   const openSettings = useUi((s) => s.setSettingsOpen);
   const openSoonSheet = useUi((s) => s.openSoon);
   const router = useRouter();
+  const startTour = useTour((s) => s.start);
   /** Built modes navigate; the rest show the tasteful "coming soon" sheet. */
   const openSoon = (k: SoonKey) => {
     const route = MODE_ROUTES[k];
@@ -59,7 +61,13 @@ export function Landing() {
           </button>
         </header>
 
-        <Hero onTour={() => openSoon("tour")} onCustomer={() => openSoon("customer")} />
+        <Hero
+          onTour={() => {
+            startTour();
+            router.push(TOUR_STEPS[0].route);
+          }}
+          onCustomer={() => openSoon("customer")}
+        />
 
         <p className="text-center text-sm font-medium text-muted">{t("landing.chips")}</p>
 

@@ -13,6 +13,7 @@ import { ThemeSync } from "./ThemeSync";
 import { Toaster } from "@/components/ui/Toaster";
 import { ComingSoonSheet } from "@/components/ui/ComingSoonSheet";
 import { SettingsSheet } from "@/components/settings/SettingsSheet";
+import { TourBar } from "@/components/tour/TourBar";
 
 /**
  * Loads the persisted demo (IndexedDB) before showing any screen, so the
@@ -30,6 +31,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
       clearTimeout(fallback);
       startOrderSync();
       done();
+      // Offline support + installable app (skipped with ?nosw for debugging).
+      if ("serviceWorker" in navigator && !window.location.search.includes("nosw")) {
+        void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      }
     });
     return () => {
       alive = false;
@@ -47,6 +52,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <ComingSoonSheet />
       <SettingsSheet />
       <Toaster />
+      <TourBar />
     </>
   );
 }

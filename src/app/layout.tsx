@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   description: "Build-your-meal demo: ordering as a game, staff training and a live dashboard.",
   applicationName: "ابنِ وجبتك",
   appleWebApp: { capable: true, title: "ابنِ وجبتك", statusBarStyle: "default" },
+  icons: {
+    icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
   formatDetection: { telephone: false },
 };
 

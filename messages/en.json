@@ -434,5 +434,32 @@
     "dayNames": "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
     "pending": "This section is being built right now.",
     "units": "{n} orders"
+  },
+  "tour": {
+    "title": "Presenter tour",
+    "open": "Open the presenter tour",
+    "minimize": "Minimize",
+    "end": "End the tour",
+    "prev": "Back",
+    "next": "Next: {step}",
+    "finish": "Done 🎉",
+    "buildTitle": "The customer builds their burger",
+    "buildShort": "Build",
+    "buildBody": "Tap “Start building”: every layer drops in, and the price, height and title update. Try “Surprise me” too.",
+    "orderTitle": "They order from their phone",
+    "orderShort": "Order",
+    "orderBody": "Add the burger to the cart, make it a meal, add a name and tap “Order now”. They get an order number and a share card.",
+    "kitchenTitle": "The kitchen gets it instantly",
+    "kitchenShort": "Kitchen",
+    "kitchenBody": "The order arrives with a sound. Tap “Start preparing”, then “Ready” — the customer's screen updates by itself.",
+    "trainingTitle": "Staff train on the same recipe",
+    "trainingShort": "Training",
+    "trainingBody": "Pick a staff member and try Learn, then Practice and Rush hour. Results go to the manager.",
+    "dashboardTitle": "The manager sees everything",
+    "dashboardShort": "Dashboard",
+    "dashboardBody": "Today's orders, average ticket, top add-ons, and every staff member's readiness per recipe.",
+    "brandTitle": "Now it's your restaurant",
+    "brandShort": "Brand",
+    "brandBody": "Change the name and colour and upload the logo — the whole app changes in front of you. In “Ingredients” you change prices and upload real photos."
   }
 }
