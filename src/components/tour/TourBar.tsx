@@ -64,7 +64,7 @@ export function TourBar() {
         <div className="mt-2 flex gap-2">
           {step > 0 && (
             <button type="button" onClick={() => move(step - 1)} className="flex h-9 items-center gap-1 rounded-full bg-white/10 px-3 text-[13px] font-bold">
-              <ChevronLeft size={16} className="rotate-180 rtl:rotate-0" aria-hidden="true" />
+              <ChevronLeft size={16} className="flip-rtl" aria-hidden="true" />
               {t("tour.prev")}
             </button>
           )}
@@ -74,7 +74,7 @@ export function TourBar() {
             className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full bg-gold text-[13px] font-bold text-night"
           >
             {isLast ? t("tour.finish") : t("tour.next", { step: t(`tour.${TOUR_STEPS[step + 1]!.key}Short`) })}
-            {!isLast && <ChevronLeft size={16} className="rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />}
+            {!isLast && <ChevronRight size={16} className="flip-rtl" aria-hidden="true" />}
           </button>
         </div>
       </section>
