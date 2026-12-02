@@ -21,3 +21,6 @@ pnpm-debug.log*
 .env*
 .vercel
 /share/
+
+# agent worktrees
+.claude/worktrees/
