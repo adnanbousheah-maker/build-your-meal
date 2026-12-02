@@ -30,14 +30,24 @@ describe("seed + asset pack contract", () => {
       for (const l of r.layers ?? []) expect(manifest.burger[l.asset], l.asset).toBeDefined();
   });
 
-  it("drink liquids, toppings and vessel exist in the pack", () => {
-    const drink = data.builders.find((b) => b.kind === "fill")!;
-    expect(Object.values(manifest.drink).some((d) => d.vessel === drink.vessel)).toBe(true);
-    for (const s of drink.steps) {
-      for (const k of [...(s.liquids ?? []), ...(s.toppings ?? [])]) expect(manifest.drink[k], k).toBeDefined();
+  it("uses the studio pack, and every pack layer obeys the stacking contract", () => {
+    expect(data.restaurant.asset_pack).toBe("studio");
+    expect(manifest.canvas_width).toBe(400);
+    const stage = data.builders[0]?.stage_asset;
+    if (stage) expect(manifest.burger[stage], stage).toBeDefined();
+    for (const [key, l] of Object.entries(manifest.burger)) {
+      expect(l.base, key).toBeLessThanOrEqual(l.height);
+      expect(l.stack_height, key).toBeLessThanOrEqual(l.base);
+      const svg = readFileSync(`assets/packs/studio/${l.file}`, "utf8");
+      expect(svg, key).toContain(`viewBox="0 0 400 ${l.height}"`);
     }
-    for (const p of Object.values(data.drink_presets))
-      for (const [liquid] of p.fills) expect(manifest.drink[liquid], liquid).toBeDefined();
+  });
+
+  it("is burger-only for now (drinks parked in a test fixture)", () => {
+    expect(data.builders.map((b) => b.kind)).toEqual(["stack"]);
+    expect(Object.keys(data.drink_presets)).toEqual([]);
+    expect(data.training.recipes.every((r) => r.builder === "burger")).toBe(true);
+    expect(data.combos.some((c) => c.opens_builder)).toBe(false);
   });
 
   it("staff are assigned to existing recipes", () => {

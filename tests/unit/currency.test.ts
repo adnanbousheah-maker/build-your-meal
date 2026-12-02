@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import seed from "../../data/seed/demo-restaurant.json";
-import { RestaurantData } from "@/engine/types";
+import { data as fullData } from "./helpers";
 import { changeCurrency, rescaleAmount } from "@/engine/currency";
 
 describe("currency switch", () => {
@@ -10,7 +9,7 @@ describe("currency switch", () => {
     expect(rescaleAmount(3500, 3, 3)).toBe(3500);
   });
   it("keeps displayed numbers when switching JOD → SAR", () => {
-    const data = RestaurantData.parse(seed);
+    const data = fullData;
     const out = changeCurrency(data, "SAR", 2);
     expect(out.restaurant.currency).toBe("SAR");
     expect(out.builders[0].base_price).toBe(350);

@@ -1,5 +1,8 @@
 # CLAUDE.md — Build-Your-Meal
 
+> **CURRENT PLAN: `docs/PLAN.md` (burger only, no payments).** It overrides DEMO_BRIEF where they
+> differ. Customer selection must go through `selectIngredient` (enforced limits).
+>
 > **CURRENT GOAL: the demo.** Read `docs/DEMO_BRIEF.md` first. It overrides
 > BUILD_PLAN.md and drops Supabase/auth for now (browser storage only). The
 > rules below still apply except those about Supabase, RLS and Realtime.

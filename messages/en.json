@@ -64,7 +64,7 @@
   "soon": {
     "title": "Coming soon",
     "body": "This screen is designed and being built right now. It goes live in the next phase of the demo.",
-    "customer": "Customer: burger & drink builder, cart and ordering.",
+    "customer": "Customer: animated burger builder, surprise me, cart and ordering.",
     "kitchen": "Kitchen: orders arrive instantly with a sound.",
     "training": "Training: learn, practice, rush hour, stars and badges.",
     "dashboard": "Dashboard: numbers, charts and staff readiness.",
@@ -112,7 +112,7 @@
     "title": "Engine lab",
     "note": "A temporary test page for phase 2. Every number here comes from the same engine that will run the customer and training screens.",
     "burger": "Burger",
-    "tapToAdd": "Tap an ingredient to add it in the right place. Tap a layer in the list to remove it.",
+    "tapToAdd": "Tap an ingredient to add it in the right place, tap again to remove it. Each step has a limit.",
     "classic": "Classic",
     "surprise": "Surprise me",
     "clear": "Clear",
@@ -137,13 +137,11 @@
     "m_wrong_qty": "Wrong amount: {item} (expected {expected}, got {actual})",
     "m_missing": "Missing: {item}",
     "m_extra": "Extra: {item}",
-    "drink": "Drink",
-    "ice": "Ice",
-    "ml": "{ml} of {cap} ml",
     "rush": "Rush-hour orders",
     "rushHint": "The same seed always gives the same orders, so training is fair for everyone.",
     "reshuffle": "New orders",
     "seconds": "{n}s",
-    "loading": "Loading image pack…"
+    "loading": "Loading image pack…",
+    "limit": "Limit reached: {max} for “{step}”. Remove one to add another."
   }
 }

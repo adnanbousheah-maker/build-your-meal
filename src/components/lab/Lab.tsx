@@ -6,25 +6,25 @@ import { ChevronLeft, Dices, Eraser, Star } from "lucide-react";
 import { useT } from "@/i18n";
 import { useCatalog } from "@/lib/catalog";
 import type { Catalog } from "@/engine/catalog";
-import { fillBuilder, stackBuilder } from "@/engine/catalog";
+import { stackBuilder } from "@/engine/catalog";
 import {
-  addIngredient,
   assetsOf,
   burgerHeight,
   fromLayers,
   proteinCount,
+  isSelected,
   removeLayer,
+  selectIngredient,
   setProteinCount,
   validateBurger,
   type BurgerState,
 } from "@/engine/stack";
-import { priceBurger, priceDrink } from "@/engine/pricing";
+import { priceBurger } from "@/engine/pricing";
 import { funTitle } from "@/engine/titles";
 import { evaluateUpsells, fillMessage } from "@/engine/upsell";
 import { surpriseBurger } from "@/engine/surprise";
 import { scoreBurger } from "@/engine/training/score";
 import { generateRush } from "@/engine/training/rush";
-import { activeSteps, drinkContents, emptyDrink, pickBase, setIce, stepItems, toggleExtra, type DrinkState } from "@/engine/fill";
 import { BurgerStack } from "@/components/pack/BurgerStack";
 
 /** Phase-2 test page: every number comes from src/engine. */
@@ -43,7 +43,6 @@ export function Lab() {
       {cat ? (
         <>
           <BurgerLab cat={cat} />
-          <DrinkLab cat={cat} />
           <RushLab cat={cat} />
         </>
       ) : (
@@ -76,6 +75,7 @@ function BurgerLab({ cat }: { cat: Catalog }) {
   const builder = stackBuilder(cat.data)!;
   const classic = cat.data.presets.find((p) => p.builder === builder.key);
   const [s, setS] = useState<BurgerState>(() => fromLayers(classic?.layers ?? [], builder.key));
+  const [notice, setNotice] = useState<string | null>(null);
   const recipes = cat.data.training.recipes.filter((r) => r.builder === builder.key);
   const [recipeKey, setRecipeKey] = useState(recipes[0]?.key ?? "");
   const recipe = recipes.find((r) => r.key === recipeKey);
@@ -124,8 +124,15 @@ function BurgerLab({ cat }: { cat: Catalog }) {
                     <button
                       key={i.key}
                       type="button"
-                      onClick={() => setS((cur) => addIngredient(cat, builder, cur, i))}
-                      className="flex h-11 shrink-0 items-center gap-1 rounded-full bg-white px-3.5 text-sm font-bold ring-1 ring-line active:scale-95"
+                      aria-pressed={isSelected(cat, s, i)}
+                      onClick={() => {
+                        const r = selectIngredient(cat, builder, s, i);
+                        setS(r.state);
+                        setNotice(r.ok ? null : t("lab.limit", { max: r.max, step: stepName(r.step) }));
+                      }}
+                      className={`flex h-11 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-bold active:scale-95 ${
+                        isSelected(cat, s, i) ? "bg-ink text-paper" : "bg-white ring-1 ring-line"
+                      }`}
                     >
                       {pick(i.name)}
                       {i.price > 0 && <span className="text-xs font-medium text-brand-text">{money(i.price, { sign: true, symbol: false })}</span>}
@@ -149,6 +156,12 @@ function BurgerLab({ cat }: { cat: Catalog }) {
             </div>
           ))}
       </div>
+
+      {notice && (
+        <p role="status" className="byo-toast rounded-2xl bg-bad/10 px-3 py-2 text-sm font-bold text-bad">
+          {notice}
+        </p>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-[200px_1fr]">
         <div className="grid min-h-48 place-items-center rounded-2xl bg-[radial-gradient(circle_at_50%_40%,#fff,color-mix(in_oklab,var(--brand)_12%,var(--paper)))] p-3">
@@ -246,100 +259,6 @@ function BurgerLab({ cat }: { cat: Catalog }) {
             )}
           </div>
         )}
-      </div>
-    </Card>
-  );
-}
-
-function DrinkLab({ cat }: { cat: Catalog }) {
-  const { t, pick, money, num } = useT();
-  const builder = fillBuilder(cat.data)!;
-  const presets = Object.entries(cat.data.drink_presets);
-  const [s, setS] = useState<DrinkState>(() => {
-    const [k, p] = presets[0] ?? [];
-    return k ? pickBase(emptyDrink(builder.key), k, p) : emptyDrink(builder.key);
-  });
-  const contents = drinkContents(cat, builder, s);
-  const price = priceDrink(cat, s);
-  const steps = activeSteps(builder, s);
-  const iceStep = builder.steps.find((st) => st.type === "level");
-
-  return (
-    <Card title={t("lab.drink")}>
-      <div className="flex flex-wrap gap-1.5">
-        {presets.map(([k, p]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setS(pickBase(s, k, p))}
-            className={`h-11 rounded-full px-4 text-sm font-bold ${s.base === k ? "bg-ink text-paper" : "bg-white ring-1 ring-line"}`}
-          >
-            {pick(p.name)}
-          </button>
-        ))}
-      </div>
-      {steps
-        .filter((st) => st.liquids || st.toppings)
-        .map((st) => (
-          <div key={st.key}>
-            <div className="mb-1.5 text-xs font-bold text-muted">
-              {pick(st.title)} {st.price_each ? <span className="text-brand-text">· {money(st.price_each, { sign: true })}</span> : null}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {stepItems(st).map((item) => {
-                const n = (s.extras[st.key] ?? []).filter((x) => x === item).length;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setS(toggleExtra(s, st, item))}
-                    className={`h-10 rounded-full px-3.5 text-sm font-bold ${n ? "bg-brand text-brand-ink" : "bg-white ring-1 ring-line"}`}
-                  >
-                    {pick(cat.manifest.drink[item]?.name) || item}
-                    {n > 1 && ` ×${num(n)}`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      {iceStep?.options && (
-        <div>
-          <div className="mb-1.5 text-xs font-bold text-muted">{t("lab.ice")}</div>
-          <div className="flex gap-1.5">
-            {iceStep.options.map((o) =>
-              typeof o === "string" ? null : (
-                <button key={o.key} type="button" onClick={() => setS(setIce(s, o.key))} className={`h-10 rounded-full px-4 text-sm font-bold ${s.ice === o.key ? "bg-ink text-paper" : "bg-ink/5"}`}>
-                  {pick({ ar: o.ar, en: o.en })}
-                </button>
-              ),
-            )}
-          </div>
-        </div>
-      )}
-      <div className="flex items-end gap-4">
-        <div className="relative h-44 w-24 overflow-hidden rounded-b-[22px] rounded-t-md border-[3px] border-ink/20 bg-white" aria-hidden="true">
-          <div className="absolute inset-x-0 bottom-0 flex flex-col-reverse">
-            {contents.fills.map((f, i) => (
-              <div key={i} style={{ height: `${(f.ml / contents.capacity) * 100 * 1.7}px`, background: cat.manifest.drink[f.liquid]?.color }} />
-            ))}
-          </div>
-          <div className="absolute inset-x-0 top-2 text-center text-lg">{"🧊".repeat(Math.min(contents.iceCubes, 3))}</div>
-        </div>
-        <div className="flex flex-1 flex-col gap-2">
-          <Stat label={t("lab.price")} value={money(price.subtotal)} accent />
-          <Stat label={pick(builder.name)} value={t("lab.ml", { ml: contents.ml, cap: contents.capacity })} />
-          <ul className="text-xs text-muted">
-            {contents.fills.map((f, i) => (
-              <li key={i}>
-                {pick(cat.manifest.drink[f.liquid]?.name)} · {num(f.ml)}
-              </li>
-            ))}
-            {contents.toppings.map((tp) => (
-              <li key={tp}>+ {pick(cat.manifest.drink[tp]?.name)}</li>
-            ))}
-          </ul>
-        </div>
       </div>
     </Card>
   );

@@ -18,6 +18,9 @@ import {
   stackHeightCm,
   stepIngredientKeys,
   validateBurger,
+  selectIngredient,
+  isSelected,
+  stepFor,
 } from "@/engine/stack";
 import { getBuilder, ingredientAssets, layerCategory, stackBuilder, fillBuilder, vesselFor } from "@/engine/catalog";
 import { CLASSIC, burgerBuilder as B, cat, data, ing, manifest } from "../helpers";
@@ -100,7 +103,7 @@ describe("validation", () => {
   it("enforces max per step", () => {
     const s = build("bun_sesame", "patty_beef", "cheese_cheddar", "cheese_swiss", "cheese_mozzarella", "cheese_halloumi");
     expect(validateBurger(cat, B, s)).toEqual([{ kind: "too_many", step: "cheese", max: 3, count: 4 }]);
-    const quad = setProteinCount(cat, B, build("bun_sesame", "patty_beef"), 4);
+    const quad = fromLayers(["bun_sesame_bottom", "patty_beef", "patty_beef", "patty_beef", "patty_beef", "bun_sesame_top"]);
     expect(validateBurger(cat, B, quad)[0]).toMatchObject({ step: "protein", max: 3 });
     const twoBuns = fromLayers(["bun_sesame_bottom", "bun_black_bottom", "patty_beef"]);
     expect(validateBurger(cat, B, twoBuns)[0]).toMatchObject({ step: "bun", count: 2 });
@@ -143,5 +146,66 @@ describe("catalog", () => {
     expect(layerCategory(cat, "nothing")).toBe("extra");
     expect(ingredientAssets(ing("bun_black"))).toEqual({ bottom: "bun_black_bottom", top: "bun_black_top" });
     expect(ingredientAssets({ ...ing("tomato"), asset: undefined })).toEqual({ single: "tomato" });
+  });
+});
+
+describe("customer selection rules (no unlimited layers)", () => {
+  const tapAll = (keys: string[], start = emptyBurger()) =>
+    keys.reduce((s, k) => selectIngredient(cat, B, s, ing(k)).state, start);
+
+  it("tapping a protein many times never adds more patties", () => {
+    const s = tapAll(Array(20).fill("patty_beef"));
+    expect(proteinCount(cat, s)).toBe(1);
+  });
+
+  it("switching protein replaces it and keeps single/double/triple", () => {
+    let s = tapAll(["bun_sesame", "patty_beef"]);
+    s = setProteinCount(cat, B, s, 2);
+    const r = selectIngredient(cat, B, s, ing("patty_chicken_crispy"));
+    expect(r).toMatchObject({ ok: true, change: "replaced" });
+    expect(assetsOf(r.state).filter((a) => a.startsWith("patty"))).toEqual(["patty_chicken_crispy", "patty_chicken_crispy"]);
+  });
+
+  it("a required single choice cannot be tapped away; buns replace each other", () => {
+    let s = tapAll(["bun_sesame", "patty_beef"]);
+    expect(selectIngredient(cat, B, s, ing("patty_beef"))).toMatchObject({ ok: true, change: "kept" });
+    s = selectIngredient(cat, B, s, ing("bun_black")).state;
+    expect(assetsOf(s)).toEqual(["bun_black_bottom", "patty_beef", "bun_black_top"]);
+  });
+
+  it("multi-choice steps toggle and stop at their max", () => {
+    let s = tapAll(["bun_sesame", "patty_beef", "cheese_cheddar", "cheese_swiss", "cheese_mozzarella"]);
+    const r = selectIngredient(cat, B, s, ing("cheese_halloumi"));
+    expect(r).toMatchObject({ ok: false, reason: "max", max: 3, step: "cheese" });
+    expect(r.state).toBe(s);
+    s = selectIngredient(cat, B, s, ing("cheese_swiss")).state; // toggle off
+    expect(stepIngredientKeys(cat, s, ["cheese"])).toEqual(["cheese_cheddar", "cheese_mozzarella"]);
+    expect(selectIngredient(cat, B, s, ing("cheese_halloumi")).ok).toBe(true);
+  });
+
+  it("each veg/sauce/extra is added at most once", () => {
+    const s = tapAll(["bun_sesame", "patty_beef", "tomato", "tomato", "tomato"]);
+    expect(assetsOf(s).filter((a) => a === "tomato")).toHaveLength(1); // added, removed, added
+    const veg = tapAll(["lettuce", "tomato", "onion", "pickles", "jalapeno", "mushroom", "lettuce"], s);
+    expect(validateBurger(cat, B, veg)).toEqual([]);
+  });
+
+  it("protein count is clamped to the builder's range (1–3)", () => {
+    const s = tapAll(["bun_sesame", "patty_beef"]);
+    expect(proteinCount(cat, setProteinCount(cat, B, s, 99))).toBe(3);
+  });
+
+  it("an ingredient with no step is simply added", () => {
+    const orphan = { ...ing("egg"), key: "mystery", category: "nothing" };
+    expect(selectIngredient(cat, B, emptyBurger(), orphan)).toMatchObject({ ok: true, change: "added" });
+    expect(isSelected(cat, emptyBurger(), ing("egg"))).toBe(false);
+    expect(stepFor(B, ing("tomato"))?.key).toBe("veg");
+  });
+
+  it("an optional single choice can be removed", () => {
+    const optional = { ...B, steps: B.steps.map((st) => (st.key === "cheese" ? { ...st, max: 1 } : st)) };
+    let s = selectIngredient(cat, optional, emptyBurger(), ing("cheese_cheddar")).state;
+    s = selectIngredient(cat, optional, s, ing("cheese_cheddar")).state;
+    expect(s.layers).toHaveLength(0);
   });
 });

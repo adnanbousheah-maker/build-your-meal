@@ -15,7 +15,11 @@ import { freshSeed } from "./seed";
 import { demoStorage } from "./storage";
 
 export const STORE_NAME = "byo-demo";
-export const STORE_VERSION = 1;
+/**
+ * Bump when the seed changes in a way old saved data should not survive
+ * (v2: burger only, selection limits, the "studio" image pack).
+ */
+export const STORE_VERSION = 2;
 export const EXPORT_FORMAT = "build-your-meal-demo";
 
 export interface Prefs {
@@ -117,6 +121,11 @@ export const useDemo = create<DemoState>()(
       storage: createJSONStorage(() => demoStorage),
       skipHydration: true,
       partialize: (s): DemoData => ({ data: s.data, prefs: s.prefs, assetOverrides: s.assetOverrides }),
+      // Older saves keep the visitor's preferences but restart from the new seed.
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<DemoData>;
+        return version < STORE_VERSION ? { prefs: p.prefs } : p;
+      },
       // If stored data no longer matches the schema, start again from the seed.
       merge: (persisted, current) => {
         const p = persisted as Partial<DemoData> | undefined;

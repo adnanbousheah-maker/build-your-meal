@@ -1,0 +1,258 @@
+{
+  "_comment": "Drink (barista) data kept for engine tests while the demo is burger-only.",
+  "builder": {
+    "key": "drink",
+    "kind": "fill",
+    "name": {
+      "ar": "ركّب مشروبك",
+      "en": "Build your drink"
+    },
+    "base_price": 1500,
+    "vessel": "glass_tall",
+    "steps": [
+      {
+        "key": "base",
+        "title": {
+          "ar": "شو بدك تشرب؟",
+          "en": "What are you drinking?"
+        },
+        "type": "preset_pick",
+        "options": [
+          "iced_latte",
+          "limonana",
+          "orange_juice"
+        ]
+      },
+      {
+        "key": "syrup",
+        "title": {
+          "ar": "سيروب؟",
+          "en": "Any syrup?"
+        },
+        "liquids": [
+          "syrup_caramel",
+          "syrup_vanilla",
+          "chocolate_sauce",
+          "strawberry_puree"
+        ],
+        "max": 2,
+        "price_each": 250
+      },
+      {
+        "key": "shots",
+        "title": {
+          "ar": "شوتات إضافية",
+          "en": "Extra shots"
+        },
+        "liquids": [
+          "espresso"
+        ],
+        "max": 2,
+        "price_each": 400,
+        "only_for": [
+          "iced_latte"
+        ]
+      },
+      {
+        "key": "ice",
+        "title": {
+          "ar": "الثلج",
+          "en": "Ice"
+        },
+        "type": "level",
+        "options": [
+          {
+            "key": "none",
+            "ar": "بدون",
+            "en": "None"
+          },
+          {
+            "key": "less",
+            "ar": "قليل",
+            "en": "Light"
+          },
+          {
+            "key": "normal",
+            "ar": "عادي",
+            "en": "Normal"
+          }
+        ]
+      },
+      {
+        "key": "topping",
+        "title": {
+          "ar": "على الوجه",
+          "en": "On top"
+        },
+        "toppings": [
+          "whipped_cream",
+          "caramel_drizzle",
+          "cinnamon",
+          "mint_leaves",
+          "lemon_slice"
+        ],
+        "max": 2,
+        "price_each": 200
+      }
+    ]
+  },
+  "drink_presets": {
+    "iced_latte": {
+      "name": {
+        "ar": "آيس لاتيه",
+        "en": "Iced latte"
+      },
+      "price": 2000,
+      "fills": [
+        [
+          "milk",
+          220
+        ],
+        [
+          "espresso",
+          60
+        ]
+      ],
+      "ice": "normal"
+    },
+    "limonana": {
+      "name": {
+        "ar": "ليمون ونعنع",
+        "en": "Lemon mint"
+      },
+      "price": 1750,
+      "fills": [
+        [
+          "lemon_mint",
+          300
+        ]
+      ],
+      "ice": "normal",
+      "toppings": [
+        "mint_leaves"
+      ]
+    },
+    "orange_juice": {
+      "name": {
+        "ar": "عصير برتقال",
+        "en": "Orange juice"
+      },
+      "price": 1750,
+      "fills": [
+        [
+          "orange_juice",
+          300
+        ]
+      ],
+      "ice": "less"
+    }
+  },
+  "recipes": [
+    {
+      "key": "iced_caramel_latte",
+      "builder": "drink",
+      "name": {
+        "ar": "آيس كراميل لاتيه",
+        "en": "Iced Caramel Latte"
+      },
+      "steps": [
+        {
+          "do": "fill",
+          "liquid": "syrup_caramel",
+          "ml": 20,
+          "tolerance_ml": 5,
+          "tip": {
+            "ar": "السيروب أول إشي بقاع الكاسة، ٢٠ مل (مضختين).",
+            "en": "Syrup first at the bottom: 20 ml (two pumps)."
+          }
+        },
+        {
+          "do": "add",
+          "item": "ice",
+          "level": "normal",
+          "tip": {
+            "ar": "الثلج قبل الحليب عشان الإسبريسو يطفو وتطلع الطبقات.",
+            "en": "Ice before milk so the espresso floats and the layers show."
+          }
+        },
+        {
+          "do": "fill",
+          "liquid": "milk",
+          "ml": 220,
+          "tolerance_ml": 20
+        },
+        {
+          "do": "fill",
+          "liquid": "espresso",
+          "ml": 60,
+          "tolerance_ml": 5,
+          "tip": {
+            "ar": "دبل شوت (٦٠ مل) بيتصب على الآخر وببطء.",
+            "en": "Double shot (60 ml), poured last and slowly."
+          }
+        },
+        {
+          "do": "top",
+          "item": "caramel_drizzle"
+        }
+      ]
+    },
+    {
+      "key": "limonana",
+      "builder": "drink",
+      "name": {
+        "ar": "ليمون ونعنع",
+        "en": "Lemon Mint"
+      },
+      "steps": [
+        {
+          "do": "add",
+          "item": "ice",
+          "level": "normal"
+        },
+        {
+          "do": "fill",
+          "liquid": "lemon_mint",
+          "ml": 300,
+          "tolerance_ml": 20
+        },
+        {
+          "do": "top",
+          "item": "mint_leaves"
+        },
+        {
+          "do": "top",
+          "item": "lemon_slice",
+          "tip": {
+            "ar": "شريحة الليمون على طرف الكاسة، مش جوّا.",
+            "en": "Lemon slice on the rim, not inside."
+          }
+        }
+      ]
+    }
+  ],
+  "rush_modifiers": [
+    {
+      "key": "less_ice",
+      "label": {
+        "ar": "ثلج خفيف",
+        "en": "Light ice"
+      },
+      "set": {
+        "ice": "less"
+      }
+    }
+  ],
+  "combos": [
+    {
+      "key": "meal_signature",
+      "name": {
+        "ar": "وجبة مع مشروب من اختيارك",
+        "en": "Meal with a drink you build"
+      },
+      "price": 2500,
+      "saves": 750,
+      "opens_builder": "drink"
+    }
+  ]
+}

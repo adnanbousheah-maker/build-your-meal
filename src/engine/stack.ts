@@ -202,6 +202,8 @@ export function proteinCount(cat: Catalog, s: BurgerState): number {
 export function setProteinCount(cat: Catalog, builder: Builder, s: BurgerState, n: number): BurgerState {
   const proteins = proteinLayers(cat, s);
   if (proteins.length === 0 || n < 1) return s;
+  const range = builder.steps.find((st) => st.count)?.count;
+  if (range) n = Math.max(range.min, Math.min(range.max, n));
   if (n < proteins.length) {
     const drop = new Set(proteins.slice(n).map((l) => l.id));
     return { ...s, layers: s.layers.filter((l) => !drop.has(l.id)) };
@@ -273,4 +275,62 @@ export function burgerItems(cat: Catalog, s: BurgerState) {
     });
   }
   return items;
+}
+
+/* ---------------------------------------------------- customer selection */
+
+/** The builder step an ingredient belongs to (by category). */
+export function stepFor(builder: Builder, ing: Ingredient) {
+  return builder.steps.find((st) => st.categories?.includes(ing.category));
+}
+
+export function isSelected(cat: Catalog, s: BurgerState, ing: Ingredient): boolean {
+  return s.layers.some((l) => cat.byAsset.get(l.asset)?.ingredient.key === ing.key);
+}
+
+export type SelectResult =
+  | { ok: true; state: BurgerState; change: "added" | "removed" | "replaced" | "kept" }
+  | { ok: false; state: BurgerState; reason: "max"; max: number; step: string };
+
+/**
+ * Customer-mode tap on an ingredient. Enforces the builder's rules so a burger
+ * can never grow without limit:
+ *  - single-choice steps (max 1: bun, protein) replace the current choice; the
+ *    protein keeps its single/double/triple count; a required choice cannot be
+ *    removed by tapping it again;
+ *  - multi-choice steps toggle the ingredient (each at most once) up to `max`
+ *    different ingredients.
+ * Training mode uses `addIngredient` directly (free placement, any quantity).
+ */
+export function selectIngredient(cat: Catalog, builder: Builder, s: BurgerState, ing: Ingredient): SelectResult {
+  const step = stepFor(builder, ing);
+  const selected = isSelected(cat, s, ing);
+  const max = step?.max ?? Infinity;
+  const required = (step?.min ?? 0) >= 1;
+
+  if (step && max === 1) {
+    if (selected) {
+      if (required) return { ok: true, state: s, change: "kept" };
+      return { ok: true, state: removeIngredient(cat, s, ing.key), change: "removed" };
+    }
+    const count = step.count ? Math.max(1, proteinLayers(cat, s).length) : 1;
+    const others = new Set(
+      cat.data.ingredients.filter((i) => i.key !== ing.key && step.categories!.includes(i.category)).map((i) => i.key),
+    );
+    const hadOther = s.layers.some((l) => others.has(cat.byAsset.get(l.asset)?.ingredient.key ?? ""));
+    let next: BurgerState = {
+      ...s,
+      layers: s.layers.filter((l) => !others.has(cat.byAsset.get(l.asset)?.ingredient.key ?? "")),
+    };
+    next = addIngredient(cat, builder, next, ing);
+    if (step.count && count > 1) next = setProteinCount(cat, builder, next, count);
+    return { ok: true, state: next, change: hadOther ? "replaced" : "added" };
+  }
+
+  if (selected) return { ok: true, state: removeIngredient(cat, s, ing.key), change: "removed" };
+  if (step) {
+    const distinct = new Set(stepIngredientKeys(cat, s, step.categories!)).size;
+    if (distinct >= max) return { ok: false, state: s, reason: "max", max, step: step.key };
+  }
+  return { ok: true, state: addIngredient(cat, builder, s, ing), change: "added" };
 }

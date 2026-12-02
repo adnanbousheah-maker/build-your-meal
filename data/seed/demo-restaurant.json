@@ -22,7 +22,7 @@
       "ar",
       "en"
     ],
-    "asset_pack": "flat-warm",
+    "asset_pack": "studio",
     "theme": {
       "primary": "#C2410C",
       "ink": "#2A1A12",
@@ -454,155 +454,9 @@
         "bun_top"
       ],
       "_note": "Customer mode stacks in a sensible default order. Training mode uses the restaurant's exact recipe order instead."
-    },
-    {
-      "key": "drink",
-      "kind": "fill",
-      "name": {
-        "ar": "ركّب مشروبك",
-        "en": "Build your drink"
-      },
-      "base_price": 1500,
-      "vessel": "glass_tall",
-      "steps": [
-        {
-          "key": "base",
-          "title": {
-            "ar": "شو بدك تشرب؟",
-            "en": "What are you drinking?"
-          },
-          "type": "preset_pick",
-          "options": [
-            "iced_latte",
-            "limonana",
-            "orange_juice"
-          ]
-        },
-        {
-          "key": "syrup",
-          "title": {
-            "ar": "سيروب؟",
-            "en": "Any syrup?"
-          },
-          "liquids": [
-            "syrup_caramel",
-            "syrup_vanilla",
-            "chocolate_sauce",
-            "strawberry_puree"
-          ],
-          "max": 2,
-          "price_each": 250
-        },
-        {
-          "key": "shots",
-          "title": {
-            "ar": "شوتات إضافية",
-            "en": "Extra shots"
-          },
-          "liquids": [
-            "espresso"
-          ],
-          "max": 2,
-          "price_each": 400,
-          "only_for": [
-            "iced_latte"
-          ]
-        },
-        {
-          "key": "ice",
-          "title": {
-            "ar": "الثلج",
-            "en": "Ice"
-          },
-          "type": "level",
-          "options": [
-            {
-              "key": "none",
-              "ar": "بدون",
-              "en": "None"
-            },
-            {
-              "key": "less",
-              "ar": "قليل",
-              "en": "Light"
-            },
-            {
-              "key": "normal",
-              "ar": "عادي",
-              "en": "Normal"
-            }
-          ]
-        },
-        {
-          "key": "topping",
-          "title": {
-            "ar": "على الوجه",
-            "en": "On top"
-          },
-          "toppings": [
-            "whipped_cream",
-            "caramel_drizzle",
-            "cinnamon",
-            "mint_leaves",
-            "lemon_slice"
-          ],
-          "max": 2,
-          "price_each": 200
-        }
-      ]
     }
   ],
-  "drink_presets": {
-    "iced_latte": {
-      "name": {
-        "ar": "آيس لاتيه",
-        "en": "Iced latte"
-      },
-      "price": 2000,
-      "fills": [
-        [
-          "milk",
-          220
-        ],
-        [
-          "espresso",
-          60
-        ]
-      ],
-      "ice": "normal"
-    },
-    "limonana": {
-      "name": {
-        "ar": "ليمون ونعنع",
-        "en": "Lemon mint"
-      },
-      "price": 1750,
-      "fills": [
-        [
-          "lemon_mint",
-          300
-        ]
-      ],
-      "ice": "normal",
-      "toppings": [
-        "mint_leaves"
-      ]
-    },
-    "orange_juice": {
-      "name": {
-        "ar": "عصير برتقال",
-        "en": "Orange juice"
-      },
-      "price": 1750,
-      "fills": [
-        [
-          "orange_juice",
-          300
-        ]
-      ],
-      "ice": "less"
-    }
-  },
+  "drink_presets": {},
   "combos": [
     {
       "key": "meal_classic",
@@ -612,16 +466,6 @@
       },
       "price": 1500,
       "saves": 500
-    },
-    {
-      "key": "meal_signature",
-      "name": {
-        "ar": "وجبة مع مشروب من اختيارك",
-        "en": "Meal with a drink you build"
-      },
-      "price": 2500,
-      "saves": 750,
-      "opens_builder": "drink"
     }
   ],
   "presets": [
@@ -945,84 +789,110 @@
         ]
       },
       {
-        "key": "iced_caramel_latte",
-        "builder": "drink",
+        "key": "monster",
+        "builder": "burger",
         "name": {
-          "ar": "آيس كراميل لاتيه",
-          "en": "Iced Caramel Latte"
+          "ar": "الوحش",
+          "en": "The Monster"
         },
-        "steps": [
+        "layers": [
           {
-            "do": "fill",
-            "liquid": "syrup_caramel",
-            "ml": 20,
-            "tolerance_ml": 5,
+            "asset": "bun_brioche_bottom",
+            "qty": 1
+          },
+          {
+            "asset": "sauce_house",
+            "qty": 1,
             "tip": {
-              "ar": "السيروب أول إشي بقاع الكاسة، ٢٠ مل (مضختين).",
-              "en": "Syrup first at the bottom: 20 ml (two pumps)."
+              "ar": "صوص المطعم على الخبزة التحتانية بس، طبقة رفيعة.",
+              "en": "House sauce on the bottom bun only, a thin layer."
             }
           },
           {
-            "do": "add",
-            "item": "ice",
-            "level": "normal",
+            "asset": "patty_beef",
+            "qty": 1
+          },
+          {
+            "asset": "cheese_cheddar",
+            "qty": 1,
             "tip": {
-              "ar": "الثلج قبل الحليب عشان الإسبريسو يطفو وتطلع الطبقات.",
-              "en": "Ice before milk so the espresso floats and the layers show."
+              "ar": "شيدر فوق اللحمة الأولى وهي سخنة.",
+              "en": "Cheddar on the first patty while it is hot."
             }
           },
           {
-            "do": "fill",
-            "liquid": "milk",
-            "ml": 220,
-            "tolerance_ml": 20
+            "asset": "patty_beef",
+            "qty": 1
           },
           {
-            "do": "fill",
-            "liquid": "espresso",
-            "ml": 60,
-            "tolerance_ml": 5,
+            "asset": "cheese_swiss",
+            "qty": 1
+          },
+          {
+            "asset": "beef_bacon",
+            "qty": 2,
             "tip": {
-              "ar": "دبل شوت (٦٠ مل) بيتصب على الآخر وببطء.",
-              "en": "Double shot (60 ml), poured last and slowly."
+              "ar": "شريحتين بيكون بقري متصالبات.",
+              "en": "Two beef bacon strips, crossed."
             }
           },
           {
-            "do": "top",
-            "item": "caramel_drizzle"
+            "asset": "onion_rings_fried",
+            "qty": 1
+          },
+          {
+            "asset": "egg",
+            "qty": 1,
+            "tip": {
+              "ar": "البيضة آخر إشي قبل الخبزة عشان الصفار ما ينفجر.",
+              "en": "Egg goes last before the bun so the yolk stays whole."
+            }
+          },
+          {
+            "asset": "bun_brioche_top",
+            "qty": 1
           }
         ]
       },
       {
-        "key": "limonana",
-        "builder": "drink",
+        "key": "crispy_chicken",
+        "builder": "burger",
         "name": {
-          "ar": "ليمون ونعنع",
-          "en": "Lemon Mint"
+          "ar": "دجاج كرسبي",
+          "en": "Crispy Chicken"
         },
-        "steps": [
+        "layers": [
           {
-            "do": "add",
-            "item": "ice",
-            "level": "normal"
+            "asset": "bun_sesame_bottom",
+            "qty": 1
           },
           {
-            "do": "fill",
-            "liquid": "lemon_mint",
-            "ml": 300,
-            "tolerance_ml": 20
+            "asset": "sauce_mayo",
+            "qty": 1
           },
           {
-            "do": "top",
-            "item": "mint_leaves"
-          },
-          {
-            "do": "top",
-            "item": "lemon_slice",
+            "asset": "lettuce",
+            "qty": 1,
             "tip": {
-              "ar": "شريحة الليمون على طرف الكاسة، مش جوّا.",
-              "en": "Lemon slice on the rim, not inside."
+              "ar": "الخس تحت الدجاج عشان القرمشة تضل.",
+              "en": "Lettuce under the chicken keeps it crispy."
             }
+          },
+          {
+            "asset": "patty_chicken_crispy",
+            "qty": 1
+          },
+          {
+            "asset": "pickles",
+            "qty": 3
+          },
+          {
+            "asset": "sauce_spicy",
+            "qty": 1
+          },
+          {
+            "asset": "bun_sesame_top",
+            "qty": 1
           }
         ]
       }
@@ -1062,14 +932,14 @@
         ]
       },
       {
-        "key": "less_ice",
+        "key": "no_tomato",
         "label": {
-          "ar": "ثلج خفيف",
-          "en": "Light ice"
+          "ar": "بدون بندورة",
+          "en": "No tomato"
         },
-        "set": {
-          "ice": "less"
-        }
+        "remove": [
+          "tomato"
+        ]
       }
     ]
   },
@@ -1114,8 +984,8 @@
       "assigned": [
         "classic",
         "black_halloumi",
-        "iced_caramel_latte",
-        "limonana"
+        "monster",
+        "crispy_chicken"
       ]
     },
     {
@@ -1132,8 +1002,8 @@
       "assigned": [
         "classic",
         "black_halloumi",
-        "iced_caramel_latte",
-        "limonana"
+        "monster",
+        "crispy_chicken"
       ]
     },
     {
@@ -1149,7 +1019,7 @@
       },
       "assigned": [
         "classic",
-        "limonana"
+        "crispy_chicken"
       ]
     }
   ]

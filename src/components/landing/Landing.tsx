@@ -155,7 +155,7 @@ function Hero({ onTour, onCustomer }: { onTour: () => void; onCustomer: () => vo
           <p className="flex-1 text-[15px] leading-relaxed text-paper/75 md:max-w-md md:flex-none md:text-lg">
             {t("landing.sub")}
           </p>
-          {!wide && <div className="pointer-events-none -me-7 -mb-1 shrink-0">{burger}</div>}
+          {!wide && <div className="pointer-events-none -me-2 -mb-1 shrink-0">{burger}</div>}
         </div>
 
         <div className="relative z-10 mt-5 flex gap-2 md:mt-auto md:pt-8">
