@@ -1,7 +1,7 @@
 /**
  * Persistent storage for the demo store: IndexedDB (room for uploaded photos
  * and two weeks of orders, unlike localStorage's ~5 MB), with a localStorage
- * fallback. Writes are debounced and flushed when the page is hidden.
+ * fallback. Writes are throttled and flushed when the page is hidden.
  */
 import { del, get, set } from "idb-keyval";
 import type { StateStorage } from "zustand/middleware";
@@ -59,10 +59,18 @@ export const demoStorage: StateStorage = {
     }
     return hasLS() ? localStorage.getItem(name) : null;
   },
+  // Leading + trailing: the first change is written at once (so a reload right
+  // after switching language keeps it); bursts (typing) are coalesced.
   setItem(name, value) {
+    if (!timer) {
+      void writeNow(name, value);
+      timer = setTimeout(() => {
+        timer = null;
+        void flushStorage();
+      }, 250);
+      return;
+    }
     pending.set(name, value);
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => void flushStorage(), 250);
   },
   async removeItem(name) {
     pending.delete(name);

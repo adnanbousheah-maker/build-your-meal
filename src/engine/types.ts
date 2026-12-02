@@ -149,6 +149,8 @@ export const TrainingLevel = z.object({
   modifiers: z.boolean().optional(),
 });
 
+export type TrainingLevel = z.infer<typeof TrainingLevel>;
+
 export const StackRecipeLayer = z.object({
   asset: z.string(),
   qty: z.number().int().min(1),
@@ -181,6 +183,7 @@ export const RushModifier = z.object({
   add: z.array(z.object({ asset: z.string(), after: z.string().optional() })).optional(),
   set: z.record(z.string(), z.string()).optional(),
 });
+export type RushModifier = z.infer<typeof RushModifier>;
 
 export const Training = z.object({
   levels: z.array(TrainingLevel),

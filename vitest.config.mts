@@ -12,6 +12,8 @@ export default defineConfig({
       provider: "v8",
       include: ["src/engine/**"],
       reporter: ["text-summary", "text"],
+      // CLAUDE.md: the engine must stay ≥ 90% covered.
+      thresholds: { lines: 90, statements: 90, functions: 90, branches: 90 },
     },
   },
 });
