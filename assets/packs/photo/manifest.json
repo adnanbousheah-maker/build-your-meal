@@ -1,0 +1,366 @@
+{
+  "pack_id": "photo",
+  "name": {
+    "ar": "صور واقعية",
+    "en": "Photo"
+  },
+  "version": 1,
+  "license": "AI-generated for this project with Canva (Magic Media). Free to use in this app. Keys without a photo use the studio pack's original SVG.",
+  "canvas_width": 400,
+  "light": "top-left",
+  "burger": {
+    "bun_sesame_top": {
+      "file": "burger/bun_sesame_top.webp",
+      "height": 176,
+      "base": 170,
+      "stack_height": 142,
+      "name": {
+        "ar": "خبز سمسم (فوق)",
+        "en": "Sesame bun (top)"
+      },
+      "category": "bun_top"
+    },
+    "bun_sesame_bottom": {
+      "file": "burger/bun_sesame_bottom.svg",
+      "height": 74,
+      "base": 68,
+      "stack_height": 56,
+      "name": {
+        "ar": "خبز سمسم (تحت)",
+        "en": "Sesame bun (bottom)"
+      },
+      "category": "bun_bottom"
+    },
+    "bun_brioche_top": {
+      "file": "burger/bun_brioche_top.svg",
+      "height": 152,
+      "base": 146,
+      "stack_height": 136,
+      "name": {
+        "ar": "بريوش (فوق)",
+        "en": "Brioche (top)"
+      },
+      "category": "bun_top"
+    },
+    "bun_brioche_bottom": {
+      "file": "burger/bun_brioche_bottom.svg",
+      "height": 74,
+      "base": 68,
+      "stack_height": 56,
+      "name": {
+        "ar": "بريوش (تحت)",
+        "en": "Brioche (bottom)"
+      },
+      "category": "bun_bottom"
+    },
+    "bun_black_top": {
+      "file": "burger/bun_black_top.svg",
+      "height": 152,
+      "base": 146,
+      "stack_height": 136,
+      "name": {
+        "ar": "خبز أسود (فوق)",
+        "en": "Black bun (top)"
+      },
+      "category": "bun_top"
+    },
+    "bun_black_bottom": {
+      "file": "burger/bun_black_bottom.svg",
+      "height": 74,
+      "base": 68,
+      "stack_height": 56,
+      "name": {
+        "ar": "خبز أسود (تحت)",
+        "en": "Black bun (bottom)"
+      },
+      "category": "bun_bottom"
+    },
+    "patty_beef": {
+      "file": "burger/patty_beef.webp",
+      "height": 100,
+      "base": 94,
+      "stack_height": 70,
+      "name": {
+        "ar": "لحمة بقر",
+        "en": "Beef patty"
+      },
+      "category": "protein"
+    },
+    "patty_chicken_crispy": {
+      "file": "burger/patty_chicken_crispy.webp",
+      "height": 108,
+      "base": 102,
+      "stack_height": 72,
+      "name": {
+        "ar": "دجاج كرسبي",
+        "en": "Crispy chicken"
+      },
+      "category": "protein"
+    },
+    "patty_veggie": {
+      "file": "burger/patty_veggie.svg",
+      "height": 68,
+      "base": 58,
+      "stack_height": 46,
+      "name": {
+        "ar": "نباتي",
+        "en": "Veggie patty"
+      },
+      "category": "protein"
+    },
+    "cheese_cheddar": {
+      "file": "burger/cheese_cheddar.svg",
+      "height": 62,
+      "base": 22,
+      "stack_height": 10,
+      "name": {
+        "ar": "شيدر",
+        "en": "Cheddar"
+      },
+      "category": "cheese"
+    },
+    "cheese_swiss": {
+      "file": "burger/cheese_swiss.svg",
+      "height": 62,
+      "base": 22,
+      "stack_height": 10,
+      "name": {
+        "ar": "سويسري",
+        "en": "Swiss"
+      },
+      "category": "cheese"
+    },
+    "cheese_mozzarella": {
+      "file": "burger/cheese_mozzarella.svg",
+      "height": 62,
+      "base": 22,
+      "stack_height": 10,
+      "name": {
+        "ar": "موزاريلا",
+        "en": "Mozzarella"
+      },
+      "category": "cheese"
+    },
+    "cheese_halloumi": {
+      "file": "burger/cheese_halloumi.svg",
+      "height": 44,
+      "base": 36,
+      "stack_height": 24,
+      "name": {
+        "ar": "حلوم مشوي",
+        "en": "Grilled halloumi"
+      },
+      "category": "cheese"
+    },
+    "lettuce": {
+      "file": "burger/lettuce.svg",
+      "height": 56,
+      "base": 38,
+      "stack_height": 16,
+      "name": {
+        "ar": "خس",
+        "en": "Lettuce"
+      },
+      "category": "veg"
+    },
+    "tomato": {
+      "file": "burger/tomato.svg",
+      "height": 40,
+      "base": 32,
+      "stack_height": 20,
+      "name": {
+        "ar": "بندورة",
+        "en": "Tomato"
+      },
+      "category": "veg"
+    },
+    "onion": {
+      "file": "burger/onion.svg",
+      "height": 28,
+      "base": 20,
+      "stack_height": 8,
+      "name": {
+        "ar": "بصل",
+        "en": "Onion"
+      },
+      "category": "veg"
+    },
+    "pickles": {
+      "file": "burger/pickles.svg",
+      "height": 26,
+      "base": 20,
+      "stack_height": 8,
+      "name": {
+        "ar": "مخلل",
+        "en": "Pickles"
+      },
+      "category": "veg"
+    },
+    "jalapeno": {
+      "file": "burger/jalapeno.svg",
+      "height": 28,
+      "base": 20,
+      "stack_height": 8,
+      "name": {
+        "ar": "هالبينو",
+        "en": "Jalapeño"
+      },
+      "category": "veg"
+    },
+    "mushroom": {
+      "file": "burger/mushroom.svg",
+      "height": 38,
+      "base": 30,
+      "stack_height": 20,
+      "name": {
+        "ar": "فطر",
+        "en": "Mushroom"
+      },
+      "category": "veg"
+    },
+    "sauce_ketchup": {
+      "file": "burger/sauce_ketchup.svg",
+      "height": 36,
+      "base": 14,
+      "stack_height": 5,
+      "name": {
+        "ar": "كاتشب",
+        "en": "Ketchup"
+      },
+      "category": "sauce"
+    },
+    "sauce_mayo": {
+      "file": "burger/sauce_mayo.svg",
+      "height": 36,
+      "base": 14,
+      "stack_height": 5,
+      "name": {
+        "ar": "مايونيز",
+        "en": "Mayonnaise"
+      },
+      "category": "sauce"
+    },
+    "sauce_garlic": {
+      "file": "burger/sauce_garlic.svg",
+      "height": 36,
+      "base": 14,
+      "stack_height": 5,
+      "name": {
+        "ar": "صوص الثوم",
+        "en": "Garlic sauce"
+      },
+      "category": "sauce"
+    },
+    "sauce_bbq": {
+      "file": "burger/sauce_bbq.svg",
+      "height": 36,
+      "base": 14,
+      "stack_height": 5,
+      "name": {
+        "ar": "باربكيو",
+        "en": "BBQ"
+      },
+      "category": "sauce"
+    },
+    "sauce_spicy": {
+      "file": "burger/sauce_spicy.svg",
+      "height": 36,
+      "base": 14,
+      "stack_height": 5,
+      "name": {
+        "ar": "سبايسي",
+        "en": "Spicy"
+      },
+      "category": "sauce"
+    },
+    "sauce_mustard": {
+      "file": "burger/sauce_mustard.svg",
+      "height": 36,
+      "base": 14,
+      "stack_height": 5,
+      "name": {
+        "ar": "خردل",
+        "en": "Mustard"
+      },
+      "category": "sauce"
+    },
+    "sauce_house": {
+      "file": "burger/sauce_house.svg",
+      "height": 36,
+      "base": 14,
+      "stack_height": 5,
+      "name": {
+        "ar": "صوص المطعم",
+        "en": "House sauce"
+      },
+      "category": "sauce"
+    },
+    "beef_bacon": {
+      "file": "burger/beef_bacon.svg",
+      "height": 36,
+      "base": 30,
+      "stack_height": 20,
+      "name": {
+        "ar": "بيكون بقري",
+        "en": "Beef bacon"
+      },
+      "category": "extra"
+    },
+    "egg": {
+      "file": "burger/egg.svg",
+      "height": 50,
+      "base": 40,
+      "stack_height": 22,
+      "name": {
+        "ar": "بيضة مقلية",
+        "en": "Fried egg"
+      },
+      "category": "extra"
+    },
+    "onion_rings_fried": {
+      "file": "burger/onion_rings_fried.svg",
+      "height": 48,
+      "base": 38,
+      "stack_height": 26,
+      "name": {
+        "ar": "حلقات بصل مقلية",
+        "en": "Fried onion rings"
+      },
+      "category": "extra"
+    },
+    "avocado": {
+      "file": "burger/avocado.svg",
+      "height": 28,
+      "base": 22,
+      "stack_height": 12,
+      "name": {
+        "ar": "أفوكادو",
+        "en": "Avocado"
+      },
+      "category": "extra"
+    },
+    "board": {
+      "file": "burger/board.svg",
+      "height": 46,
+      "base": 38,
+      "stack_height": 24,
+      "name": {
+        "ar": "لوح التقديم",
+        "en": "Serving board"
+      },
+      "category": "stage"
+    },
+    "wrap_paper": {
+      "file": "burger/wrap_paper.svg",
+      "height": 260,
+      "base": 260,
+      "stack_height": 0,
+      "name": {
+        "ar": "ورق التغليف",
+        "en": "Wrapping paper"
+      },
+      "category": "stage"
+    }
+  },
+  "drink": {}
+}
