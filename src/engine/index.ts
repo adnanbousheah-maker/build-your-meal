@@ -17,3 +17,5 @@ export * from "./training/score";
 export * from "./training/rush";
 export * from "./order";
 export * from "./training/progress";
+export * from "./history";
+export * from "./stats";

@@ -32,8 +32,10 @@ function accept(raw: unknown) {
 async function resyncFromStorage() {
   try {
     const raw = await demoStorage.getItem("byo-orders");
-    const parsed = raw ? (JSON.parse(raw) as { state?: { orders?: unknown[] } }) : null;
-    for (const o of parsed?.state?.orders ?? []) accept(o);
+    const parsed = raw ? (JSON.parse(raw) as { state?: { orders?: { id?: string; status?: string }[] } }) : null;
+    const mine = new Map(useOrders.getState().orders.map((o) => [o.id, o.status]));
+    // Only look at orders this tab doesn't have or has in another status.
+    for (const o of parsed?.state?.orders ?? []) if (!o?.id || mine.get(o.id) !== o.status) accept(o);
   } catch {
     /* storage unavailable: broadcasts still work */
   }

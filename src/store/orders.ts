@@ -7,7 +7,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { advanceOrder, ORDER_FLOW, Order, type OrderStatus } from "@/engine/order";
 import { demoStorage } from "./storage";
 
-const MAX_ORDERS = 1500;
+const MAX_ORDERS = 2500;
 
 type Listener = (order: Order) => void;
 const listeners = new Set<Listener>();
@@ -38,7 +38,8 @@ interface OrdersState {
   receive: (order: Order) => boolean;
   advance: (id: string) => void;
   cancel: (id: string) => void;
-  setHistory: (orders: Order[]) => void;
+  /** Replace the generated history; live numbering continues after today's last number. */
+  setHistory: (orders: Order[], nextNumber: number) => void;
   clearLive: () => void;
 }
 
@@ -88,8 +89,14 @@ export const useOrders = create<OrdersState>()(
         emit(next);
       },
 
-      setHistory: (history) =>
-        set((s) => ({ orders: [...history, ...s.orders.filter((o) => o.source !== "history")].slice(-MAX_ORDERS) })),
+      setHistory: (history, nextNumber) =>
+        set((s) => {
+          const live = s.orders.filter((o) => o.source !== "history");
+          return {
+            orders: [...history, ...live].slice(-MAX_ORDERS),
+            nextNumber: Math.max(nextNumber, ...live.map((o) => o.number + 1)),
+          };
+        }),
 
       clearLive: () => set((s) => ({ orders: s.orders.filter((o) => o.source === "history"), mine: [], lastPlacedId: null })),
     }),

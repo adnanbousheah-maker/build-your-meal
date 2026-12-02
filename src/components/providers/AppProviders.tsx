@@ -7,6 +7,7 @@ import { useOrders } from "@/store/orders";
 import { useTraining } from "@/store/training";
 import { useCatalog } from "@/lib/catalog";
 import { setSyncCatalog, startOrderSync } from "@/lib/sync";
+import { ensureHistory } from "@/lib/history";
 import { Splash } from "@/components/ui/Splash";
 import { ThemeSync } from "./ThemeSync";
 import { Toaster } from "@/components/ui/Toaster";
@@ -54,5 +55,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
 function SyncCatalog() {
   const cat = useCatalog();
   useEffect(() => setSyncCatalog(cat), [cat]);
+  // Demo history for the dashboard, generated once per device when idle.
+  useEffect(() => {
+    if (!cat) return;
+    const run = () => ensureHistory(cat);
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 3000 });
+    else setTimeout(run, 1200);
+  }, [cat]);
   return null;
 }
