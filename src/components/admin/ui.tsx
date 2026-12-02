@@ -92,7 +92,8 @@ export function MoneyField({ label, value, onChange, min = 0 }: { label: string;
   return (
     <label className="block">
       <FieldLabel>{label}</FieldLabel>
-      <div className="relative">
+      {/* Numbers read left to right in both languages (the currency stays on the right). */}
+      <div className="relative" dir="ltr">
         <input
           className="field pe-14 tabular-nums"
           dir="ltr"

@@ -370,10 +370,12 @@ function ProteinExtras({ cat, builder, step }: { cat: Catalog; builder: BuilderT
   const dn = step.doneness && mainKey && step.doneness.applies_to.includes(mainKey) ? step.doneness : null;
   if (!step.count || n === 0) return null;
   const labels = step.count.labels;
+  // Only as many choices as the restaurant allows (e.g. max 2 → single/double).
+  const options = labels.ar.slice(0, Math.max(1, step.count.max));
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <div className="grid gap-1 rounded-2xl bg-ink/5 p-1" style={{ gridTemplateColumns: `repeat(${labels.ar.length}, minmax(0,1fr))` }}>
-        {labels.ar.map((_, i) => (
+      <div className="grid gap-1 rounded-2xl bg-ink/5 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}>
+        {options.map((_, i) => (
           <button
             key={i}
             type="button"
