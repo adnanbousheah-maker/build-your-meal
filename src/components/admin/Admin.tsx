@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore, type ComponentType } from "react";
+import { useEffect, useSyncExternalStore, type ComponentType } from "react";
 import {
   ChefHat,
   ChevronRight,
@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { useT, type MessageKey } from "@/i18n";
 import { useDemo } from "@/store/demo";
+import { useCatalog } from "@/lib/catalog";
+import { ensureHistory } from "@/lib/history";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { LangToggle } from "@/components/ui/LangToggle";
 import { Overview } from "./Overview";
@@ -57,6 +59,11 @@ export function Admin() {
   const { t, pick } = useT();
   const r = useDemo((s) => s.data.restaurant);
   const hash = useHash();
+  const cat = useCatalog();
+  // Demo history is only needed here (dashboard), so customers never pay for it.
+  useEffect(() => {
+    if (cat) ensureHistory(cat);
+  }, [cat]);
   const current = SECTIONS.find((s) => s.key === hash) ?? SECTIONS[0]!;
   const Section = current.C;
 

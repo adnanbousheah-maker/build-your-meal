@@ -34,4 +34,16 @@ for (const id of readdirSync(src, { withFileTypes: true })) {
 }
 
 writeFileSync(join(dst, "index.json"), JSON.stringify({ packs: index }, null, 2));
+
+// The seed's pack manifest is also bundled, so the first screen can draw the
+// burger straight from the HTML (no manifest round trip before the first paint).
+const seed = JSON.parse(readFileSync(join(root, "data", "seed", "demo-restaurant.json"), "utf8"));
+const seedPack = seed.restaurant?.asset_pack;
+const genDir = join(root, "src", "generated");
+mkdirSync(genDir, { recursive: true });
+const seedManifest = join(src, seedPack ?? "", "manifest.json");
+writeFileSync(
+  join(genDir, "default-pack.json"),
+  existsSync(seedManifest) ? readFileSync(seedManifest, "utf8") : "null",
+);
 console.log(`[packs] synced ${index.length} pack(s): ${index.map((p) => p.id).join(", ")}`);

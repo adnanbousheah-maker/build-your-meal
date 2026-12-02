@@ -1,19 +1,23 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useDemo } from "@/store/demo";
 import { useCart } from "@/store/cart";
 import { useOrders } from "@/store/orders";
 import { useTraining } from "@/store/training";
 import { useCatalog } from "@/lib/catalog";
 import { setSyncCatalog, startOrderSync } from "@/lib/sync";
-import { ensureHistory } from "@/lib/history";
 import { Splash } from "@/components/ui/Splash";
 import { ThemeSync } from "./ThemeSync";
 import { Toaster } from "@/components/ui/Toaster";
-import { ComingSoonSheet } from "@/components/ui/ComingSoonSheet";
-import { SettingsSheet } from "@/components/settings/SettingsSheet";
-import { TourBar } from "@/components/tour/TourBar";
+import { BuilderShell } from "@/components/order/Shells";
+
+// Not needed for the first paint: loaded after the screen is up.
+const ComingSoonSheet = dynamic(() => import("@/components/ui/ComingSoonSheet").then((m) => m.ComingSoonSheet), { ssr: false });
+const SettingsSheet = dynamic(() => import("@/components/settings/SettingsSheet").then((m) => m.SettingsSheet), { ssr: false });
+const TourBar = dynamic(() => import("@/components/tour/TourBar").then((m) => m.TourBar), { ssr: false });
 
 /**
  * Loads the persisted demo (IndexedDB) before showing any screen, so the
@@ -21,6 +25,7 @@ import { TourBar } from "@/components/tour/TourBar";
  */
 export function AppProviders({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     let alive = true;
@@ -42,7 +47,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  if (!ready) return <Splash />;
+  // The builder gets a static first frame with the burger already drawn.
+  if (!ready) return pathname?.startsWith("/order/build") ? <BuilderShell /> : <Splash />;
 
   return (
     <>
@@ -61,13 +67,5 @@ export function AppProviders({ children }: { children: ReactNode }) {
 function SyncCatalog() {
   const cat = useCatalog();
   useEffect(() => setSyncCatalog(cat), [cat]);
-  // Demo history for the dashboard, generated once per device when idle.
-  useEffect(() => {
-    if (!cat) return;
-    const run = () => ensureHistory(cat);
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 3000 });
-    else setTimeout(run, 1200);
-  }, [cat]);
   return null;
 }

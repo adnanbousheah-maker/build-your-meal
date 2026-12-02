@@ -46,7 +46,7 @@ export function Builder() {
 
   // Opened directly (e.g. a shared link): start a default burger.
   useEffect(() => {
-    if (cat && builder && !draft) startDraft(defaultBurger(cat, builder), "new");
+    if (cat && builder && !draft) startDraft(defaultBurger(cat, builder), "direct");
   }, [cat, builder, draft, startDraft]);
 
   if (!cat || !builder || !draft) return <div className="min-h-dvh bg-paper" />;
@@ -73,7 +73,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
   const [stageRef, stageH] = useHeight<HTMLElement>();
 
   const steps = builder.steps;
-  const ready = draft.origin !== "new";
+  const ready = draft.origin === "preset" || draft.origin === "surprise" || draft.origin === "edit";
   const [stepIdx, setStepIdx] = useState(0);
   const [visited, setVisited] = useState<Set<number>>(() => new Set(ready ? steps.map((_, i) => i) : [0]));
   const [offer, setOffer] = useState<UpsellOffer | null>(null);
@@ -240,6 +240,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
             width={220}
             maxHeight={Math.max(110, stageH - 78)}
             replayKey={draft.nonce}
+            animateFirst={draft.origin !== "direct" && draft.origin !== "edit"}
             onRemove={onRemove}
           />
         </div>

@@ -2,8 +2,17 @@ import { useEffect, useState } from "react";
 import { PackManifest, packBaseUrl } from "@/engine/pack";
 import { useDemo } from "@/store/demo";
 
+import bundled from "@/generated/default-pack.json";
+
 const cache = new Map<string, PackManifest>();
 const inflight = new Map<string, Promise<PackManifest>>();
+
+/** The seed's pack ships inside the bundle (see scripts/sync-packs.mjs). */
+export const DEFAULT_PACK: PackManifest | null = (() => {
+  const r = PackManifest.safeParse(bundled);
+  return r.success ? r.data : null;
+})();
+if (DEFAULT_PACK) cache.set(DEFAULT_PACK.pack_id, DEFAULT_PACK);
 
 export function loadPack(id: string): Promise<PackManifest> {
   const hit = cache.get(id);

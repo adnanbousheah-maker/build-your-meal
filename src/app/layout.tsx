@@ -6,6 +6,7 @@ import "../../animations/animations.css";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { BOOT_SCRIPT } from "@/lib/boot";
+import seed from "../../data/seed/demo-restaurant.json";
 
 export const metadata: Metadata = {
   title: "ابنِ وجبتك",
@@ -32,6 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Sets language, direction and brand colours before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        {/* The menu art manifest is needed by every screen: start it early. */}
+        <link rel="preload" href={`/packs/${seed.restaurant.asset_pack}/manifest.json`} as="fetch" crossOrigin="anonymous" />
       </head>
       <body>
         <AppProviders>{children}</AppProviders>

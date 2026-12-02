@@ -19,6 +19,8 @@ interface Props {
   maxHeight: number;
   /** Changing it replays the whole build (new draft, preset, surprise). */
   replayKey?: number | string;
+  /** Build the burger layer by layer on first paint (default true). */
+  animateFirst?: boolean;
   /** Long-press a layer to remove it. */
   onRemove?: (layer: Layer) => void;
   /** A translucent "next layer" guide (training). */
@@ -48,7 +50,7 @@ function animationFor(category: string): string {
  * The live burger. Layers are placed by the pack manifest (base/stack_height),
  * moved with transforms only, drop in when added and fly out when removed.
  */
-export function Stage({ layers, stage, width, maxHeight, replayKey, onRemove, ghost, gapMs = 170, className = "" }: Props) {
+export function Stage({ layers, stage, width, maxHeight, replayKey, animateFirst = true, onRemove, ghost, gapMs = 170, className = "" }: Props) {
   const pack = usePack();
   const overrides = useDemo((s) => s.assetOverrides);
   const sound = useDemo((s) => s.prefs.sound);
@@ -97,10 +99,10 @@ export function Stage({ layers, stage, width, maxHeight, replayKey, onRemove, gh
       return;
     }
     const next = new Map<number, number>();
-    if (prev === null || replay) {
+    if ((prev === null && animateFirst) || replay) {
       // First paint / new draft: build the whole burger layer by layer.
       ids.forEach((id, i) => next.set(id, i * gapMs));
-    } else {
+    } else if (prev) {
       ids.filter((id) => !prev.has(id)).forEach((id, i) => next.set(id, i * gapMs));
       const gone = prevPlaced.current.filter((p) => p.layer.id >= 0 && !known.current!.has(p.layer.id));
       if (gone.length && !replay) {
@@ -126,7 +128,7 @@ export function Stage({ layers, stage, width, maxHeight, replayKey, onRemove, gh
       const timer = setTimeout(() => setEntering(new Map()), last + 1000);
       return () => clearTimeout(timer);
     }
-  }, [placed, replayKey, motionOk, gapMs, pack, sound]);
+  }, [placed, replayKey, motionOk, gapMs, pack, sound, animateFirst]);
 
   /* ---- long-press to remove ---- */
   const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null);

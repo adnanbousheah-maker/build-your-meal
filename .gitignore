@@ -24,3 +24,6 @@ pnpm-debug.log*
 
 # agent worktrees
 .claude/worktrees/
+
+# generated at dev/build time from data/seed + assets/packs
+/src/generated/

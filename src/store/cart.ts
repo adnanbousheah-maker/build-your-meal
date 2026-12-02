@@ -22,7 +22,7 @@ export interface Draft {
   name: string;
   combo: string | null;
   /** Where the draft came from (presets/surprise start "ready"). */
-  origin: "new" | "preset" | "surprise" | "edit";
+  origin: "new" | "preset" | "surprise" | "edit" | "direct";
   /** Bumped each time a draft starts, so the stage replays the build. */
   nonce: number;
 }

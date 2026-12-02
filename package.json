@@ -8,7 +8,7 @@
     "build": "node scripts/sync-packs.mjs && next build",
     "start": "pnpm dlx serve@14 out -l 3000",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "node scripts/sync-packs.mjs && next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
