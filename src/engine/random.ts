@@ -32,3 +32,13 @@ export function hashSeed(text: string): number {
   }
   return h >>> 0;
 }
+
+/** Fisher–Yates shuffle (new array). */
+export function shuffle<T>(r: Rng, list: readonly T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}

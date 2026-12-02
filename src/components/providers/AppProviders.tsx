@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useDemo } from "@/store/demo";
 import { useCart } from "@/store/cart";
 import { useOrders } from "@/store/orders";
+import { useTraining } from "@/store/training";
 import { useCatalog } from "@/lib/catalog";
 import { setSyncCatalog, startOrderSync } from "@/lib/sync";
 import { Splash } from "@/components/ui/Splash";
@@ -24,7 +25,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     const done = () => alive && setReady(true);
     // Never block the demo: show the seed if storage is slow or unavailable.
     const fallback = setTimeout(done, 2500);
-    Promise.allSettled([useDemo.persist.rehydrate(), useCart.persist.rehydrate(), useOrders.persist.rehydrate()]).finally(() => {
+    Promise.allSettled([useDemo.persist.rehydrate(), useCart.persist.rehydrate(), useOrders.persist.rehydrate(), useTraining.persist.rehydrate()]).finally(() => {
       clearTimeout(fallback);
       startOrderSync();
       done();
