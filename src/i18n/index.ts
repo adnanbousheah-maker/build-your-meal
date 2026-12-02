@@ -6,14 +6,21 @@
  */
 
 import { useCallback } from "react";
-import ar from "../../messages/ar.json";
-import enJson from "../../messages/en.json";
+import arMain from "../../messages/ar.json";
+import enMain from "../../messages/en.json";
+// Per-area message files (each team/agent owns one file; no merge conflicts).
+import arEditorsA from "../../messages/parts/editorsA.ar.json";
+import enEditorsA from "../../messages/parts/editorsA.en.json";
+import arEditorsB from "../../messages/parts/editorsB.ar.json";
+import enEditorsB from "../../messages/parts/editorsB.en.json";
 import { formatNumber, money as fmtMoney, pick as pickText } from "@/engine/i18n";
 import type { I18nText, Locale } from "@/engine/types";
 import { useDemo } from "@/store/demo";
 
+const ar = { ...arMain, editorsA: arEditorsA, editorsB: arEditorsB };
 export type Messages = typeof ar;
-const en: Messages = enJson;
+// Typed against Arabic: a key missing in English fails the typecheck.
+const en: Messages = { ...enMain, editorsA: enEditorsA, editorsB: enEditorsB };
 const MESSAGES: Record<Locale, Messages> = { ar, en };
 
 type Leaves<T, P extends string = ""> = {

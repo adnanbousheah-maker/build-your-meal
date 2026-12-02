@@ -1,0 +1,13 @@
+"use client";
+
+import { useT } from "@/i18n";
+import { Panel } from "./ui";
+
+export function Overview() {
+  const { t } = useT();
+  return (
+    <Panel>
+      <p className="text-muted">{t("admin.pending")}</p>
+    </Panel>
+  );
+}

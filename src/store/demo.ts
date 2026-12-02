@@ -40,6 +40,13 @@ interface DemoActions {
   toggleLocale: () => void;
   setPrefs: (patch: Partial<Prefs>) => void;
   updateRestaurant: (patch: Partial<Restaurant>) => void;
+  /**
+   * The one way editors change the menu: apply a producer to a copy of the
+   * data; the result is validated with the schema before it is stored.
+   */
+  updateData: (producer: (draft: RestaurantData) => RestaurantData | void) => { ok: true } | { ok: false; error: string };
+  /** A restaurant photo (or its geometry) for one asset key; null removes it. */
+  setAssetOverride: (key: string, override: AssetOverride | null) => void;
   setPrimaryColor: (hex: string) => void;
   setCurrency: (code: string) => void;
   resetDemo: () => void;
@@ -79,6 +86,24 @@ export const useDemo = create<DemoState>()(
 
       updateRestaurant: (patch) =>
         set((s) => ({ data: { ...s.data, restaurant: { ...s.data.restaurant, ...patch } } })),
+      updateData: (producer) => {
+        const draft = structuredClone(get().data);
+        const out = producer(draft) ?? draft;
+        const r = RestaurantData.safeParse(out);
+        if (!r.success) {
+          const issue = r.error.issues[0];
+          return { ok: false, error: issue ? `${issue.path.join(".") || "root"}: ${issue.message}` : "invalid" };
+        }
+        set({ data: r.data });
+        return { ok: true };
+      },
+      setAssetOverride: (key, override) =>
+        set((s) => {
+          const next = { ...s.assetOverrides };
+          if (override) next[key] = override;
+          else delete next[key];
+          return { assetOverrides: next };
+        }),
       setPrimaryColor: (hex) =>
         set((s) => ({
           data: {

@@ -8,6 +8,7 @@ export const MODE_ROUTES: Partial<Record<SoonKey, string>> = {
   customer: "/order/",
   kitchen: "/kitchen/",
   training: "/train/",
+  dashboard: "/admin/",
 };
 
 interface Toast {
