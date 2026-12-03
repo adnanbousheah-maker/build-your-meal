@@ -240,7 +240,9 @@
     "each": "الواحد",
     "close": "سكّر",
     "home": "الرئيسية",
-    "sideAdded": "انضاف: {name}"
+    "sideAdded": "انضاف: {name}",
+    "pickFirst": "{step} قبل ما تكمّل 👆",
+    "emptyHint": "البرغر فاضي، ابدأ باختيار الخبز 👇"
   },
   "kitchen": {
     "title": "المطبخ",

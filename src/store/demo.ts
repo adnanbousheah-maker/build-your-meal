@@ -17,9 +17,10 @@ import { demoStorage } from "./storage";
 export const STORE_NAME = "byo-demo";
 /**
  * Bump when the seed changes in a way old saved data should not survive
- * (v2: burger only, selection limits, the "studio" image pack).
+ * (v2: burger only, selection limits, the "studio" image pack;
+ *  v3: new burgers start empty — step defaults are removed, nothing else changes).
  */
-export const STORE_VERSION = 2;
+export const STORE_VERSION = 3;
 export const EXPORT_FORMAT = "build-your-meal-demo";
 
 export interface Prefs {
@@ -149,7 +150,19 @@ export const useDemo = create<DemoState>()(
       // Older saves keep the visitor's preferences but restart from the new seed.
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<DemoData>;
-        return version < STORE_VERSION ? { prefs: p.prefs } : p;
+        if (version < 2) return { prefs: p.prefs };
+        if (version < 3 && p.data?.builders) {
+          const builders = p.data.builders.map((b) => ({
+            ...b,
+            steps: b.steps.map((st) => {
+              const copy = { ...st };
+              delete copy.default;
+              return copy;
+            }),
+          }));
+          return { ...p, data: { ...p.data, builders } };
+        }
+        return p;
       },
       // If stored data no longer matches the schema, start again from the seed.
       merge: (persisted, current) => {

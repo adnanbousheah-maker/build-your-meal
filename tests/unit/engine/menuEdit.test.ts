@@ -63,7 +63,9 @@ describe("menu editing helpers", () => {
   });
 
   it("reports where an ingredient is used", () => {
-    const u = ingredientUsage(data, "patty_beef");
+    // The seed starts burgers empty; a restaurant may set step defaults.
+    const withDefault = setStepDefaults(data, B, "protein", ["patty_beef"]);
+    const u = ingredientUsage(withDefault, "patty_beef");
     expect(u.presets.length).toBeGreaterThan(0);
     expect(u.recipes.length).toBeGreaterThan(0);
     expect(u.steps.map((s) => s.en)).toContain("Pick your protein");
@@ -90,7 +92,7 @@ describe("menu editing helpers", () => {
     expect(normalizeRule(false, 5, 2)).toEqual({ min: 2, max: 2 });
     expect(normalizeRule(false, -1, 0)).toEqual({ min: 0, max: 1 });
     expect(normalizeRule(false, 0, 99)).toEqual({ min: 0, max: 12 });
-    const veg = setStepRule(data, B, "veg", 0, 1);
+    const veg = setStepRule(setStepDefaults(data, B, "veg", ["lettuce", "tomato"]), B, "veg", 0, 1);
     expect(step(veg, "veg")).toMatchObject({ min: 0, max: 1, default: ["lettuce"] });
     expect(step(setStepRule(data, B, "bun", 0, 4), "bun")).toMatchObject({ min: 1, max: 1 });
     expect(step(setStepRule(data, B, "cheese", 1, 2), "cheese")).toMatchObject({ min: 1, max: 2 });

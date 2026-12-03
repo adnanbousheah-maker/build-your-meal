@@ -209,11 +209,18 @@ describe("customer selection rules (no unlimited layers)", () => {
     expect(s.layers).toHaveLength(0);
   });
 
-  it("starts a new burger from the step defaults, skipping hidden or unknown keys", async () => {
+  it("starts a new burger empty with the seed, or from step defaults when a restaurant sets them", async () => {
     const { defaultBurger, validateBurger, assetsOf } = await import("@/engine/stack");
-    const b = defaultBurger(cat, B);
+    expect(assetsOf(defaultBurger(cat, B))).toEqual([]);
+    const withDefaults = {
+      ...B,
+      steps: B.steps.map((st) =>
+        st.key === "bun" ? { ...st, default: ["bun_sesame"] } : st.key === "protein" ? { ...st, default: ["patty_beef"] } : st.key === "veg" ? { ...st, default: ["lettuce", "tomato"] } : st,
+      ),
+    };
+    const b = defaultBurger(cat, withDefaults);
     expect(assetsOf(b)).toEqual(["bun_sesame_bottom", "lettuce", "patty_beef", "tomato", "bun_sesame_top"]);
-    expect(validateBurger(cat, B, b)).toEqual([]);
+    expect(validateBurger(cat, withDefaults, b)).toEqual([]);
     const odd = { ...B, steps: [{ key: "x", title: { ar: "", en: "" }, categories: ["veg"], default: ["nope", "tomato"] }] };
     expect(assetsOf(defaultBurger(cat, odd))).toEqual(["tomato"]);
   });

@@ -329,10 +329,7 @@
             "bun"
           ],
           "min": 1,
-          "max": 1,
-          "default": [
-            "bun_sesame"
-          ]
+          "max": 1
         },
         {
           "key": "protein",
@@ -345,9 +342,6 @@
           ],
           "min": 1,
           "max": 1,
-          "default": [
-            "patty_beef"
-          ],
           "count": {
             "min": 1,
             "max": 3,
@@ -404,11 +398,7 @@
             "veg"
           ],
           "min": 0,
-          "max": 6,
-          "default": [
-            "lettuce",
-            "tomato"
-          ]
+          "max": 6
         },
         {
           "key": "sauce",

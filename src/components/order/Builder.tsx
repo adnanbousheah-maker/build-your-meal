@@ -21,6 +21,7 @@ import {
   selectIngredient,
   setDoneness,
   setProteinCount,
+  stepIngredientKeys,
   validateBurger,
   type BurgerState,
   type Layer,
@@ -131,6 +132,12 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
   };
 
   const next = () => {
+    // A required step (bun, protein) needs a pick before moving on.
+    if (step.categories && (step.min ?? 0) > 0 && stepIngredientKeys(cat, s, step.categories).length < (step.min ?? 0)) {
+      if (sound) playNope();
+      toast(t("order.pickFirst", { step: pick(step.title).replace(/[؟?]$/, "") }), "bad");
+      return;
+    }
     // Upsell when leaving the protein step (e.g. "make it a double").
     if (step.count && !offer) {
       const main = proteinLayers(cat, s)[0];
@@ -207,7 +214,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
         style={{ height: "clamp(210px, 34dvh, 310px)" }}
         aria-label={t("order.holdToRemove")}
       >
-        <div className="absolute start-3.5 top-3.5 z-10">
+        <div className={`absolute start-3.5 top-3.5 z-10 ${s.layers.length ? "" : "invisible"}`}>
           <span
             key={title?.key ?? "none"}
             className="byo-pop inline-flex rounded-2xl bg-ink px-3 py-1.5 text-[13px] font-bold text-paper"
@@ -244,7 +251,11 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
             onRemove={onRemove}
           />
         </div>
-        <p className="absolute inset-x-0 bottom-1.5 text-center text-[11px] text-muted">{t("order.holdToRemove")}</p>
+        {s.layers.length === 0 ? (
+          <p className="byo-pop absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-base font-bold text-brand-strong">{t("order.emptyHint")}</p>
+        ) : (
+          <p className="absolute inset-x-0 bottom-1.5 text-center text-[11px] text-muted">{t("order.holdToRemove")}</p>
+        )}
       </section>
 
       {/* Step tabs */}

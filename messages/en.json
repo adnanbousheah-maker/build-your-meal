@@ -240,7 +240,9 @@
     "each": "each",
     "close": "Close",
     "home": "Home",
-    "sideAdded": "Added: {name}"
+    "sideAdded": "Added: {name}",
+    "pickFirst": "{step} before you continue 👆",
+    "emptyHint": "Empty for now — start by picking your bun 👇"
   },
   "kitchen": {
     "title": "Kitchen",
