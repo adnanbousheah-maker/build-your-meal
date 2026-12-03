@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useDemo } from "@/store/demo";
@@ -12,7 +12,8 @@ import { setSyncCatalog, startOrderSync } from "@/lib/sync";
 import { Splash } from "@/components/ui/Splash";
 import { ThemeSync } from "./ThemeSync";
 import { Toaster } from "@/components/ui/Toaster";
-import { BuilderShell } from "@/components/order/Shells";
+import { BuilderShell, HomeShell } from "@/components/order/Shells";
+import { useUi } from "@/lib/ui";
 
 // Not needed for the first paint: loaded after the screen is up.
 const ComingSoonSheet = dynamic(() => import("@/components/ui/ComingSoonSheet").then((m) => m.ComingSoonSheet), { ssr: false });
@@ -26,10 +27,18 @@ const TourBar = dynamic(() => import("@/components/tour/TourBar").then((m) => m.
 export function AppProviders({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const pathname = usePathname();
+  // Sheets are created the first time they open, not on every page load.
+  const settingsOpen = useUi((s) => s.settingsOpen);
+  const soonOpen = useUi((s) => s.soonOpen);
+  const [settingsMounted, setSettingsMounted] = useState(false);
+  const [soonMounted, setSoonMounted] = useState(false);
+  if (settingsOpen && !settingsMounted) setSettingsMounted(true);
+  if (soonOpen && !soonMounted) setSoonMounted(true);
 
   useEffect(() => {
     let alive = true;
-    const done = () => alive && setReady(true);
+    // A transition: the first full render is time-sliced, so taps stay responsive.
+    const done = () => alive && startTransition(() => setReady(true));
     // Never block the demo: show the seed if storage is slow or unavailable.
     const fallback = setTimeout(done, 2500);
     Promise.allSettled([useDemo.persist.rehydrate(), useCart.persist.rehydrate(), useOrders.persist.rehydrate(), useTraining.persist.rehydrate()]).finally(() => {
@@ -48,15 +57,19 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, []);
 
   // The builder gets a static first frame with the burger already drawn.
-  if (!ready) return pathname?.startsWith("/order/build") ? <BuilderShell /> : <Splash />;
+  if (!ready) {
+    if (pathname?.startsWith("/order/build")) return <BuilderShell />;
+    if (pathname === "/order" || pathname === "/order/") return <HomeShell />;
+    return <Splash />;
+  }
 
   return (
     <>
       <ThemeSync />
       <SyncCatalog />
       {children}
-      <ComingSoonSheet />
-      <SettingsSheet />
+      {soonMounted && <ComingSoonSheet />}
+      {settingsMounted && <SettingsSheet />}
       <Toaster />
       <TourBar />
     </>

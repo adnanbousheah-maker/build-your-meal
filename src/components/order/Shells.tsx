@@ -4,32 +4,40 @@
  * JavaScript runs. The live screen replaces it in place once data loads.
  * No text: the visitor's language isn't known until the store loads.
  */
-import seedJson from "../../../data/seed/demo-restaurant.json";
-import { RestaurantData } from "@/engine/types";
+import { freshSeed } from "@/store/seed";
 import { buildCatalog, stackBuilder } from "@/engine/catalog";
 import { defaultBurger, stackGeometry } from "@/engine/stack";
 import { resolveBurgerAsset, type ResolvedLayer } from "@/engine/pack";
 import { DEFAULT_PACK } from "@/lib/packs";
 
-function shellLayers(): { layers: ResolvedLayer[]; canvas: number } | null {
-  const seed = RestaurantData.safeParse(seedJson);
-  if (!seed.success || !DEFAULT_PACK) return null;
-  const cat = buildCatalog(seed.data, DEFAULT_PACK);
-  const builder = stackBuilder(seed.data);
+type Shell = { layers: ResolvedLayer[]; canvas: number };
+
+function shellLayers(which: "default" | "hero"): Shell | null {
+  if (!DEFAULT_PACK) return null;
+  // Already validated once at load (store/seed); no second schema pass.
+  const data = freshSeed();
+  const cat = buildCatalog(data, DEFAULT_PACK);
+  const builder = stackBuilder(data);
   if (!builder) return null;
-  const keys = [...(builder.stage_asset ? [builder.stage_asset] : []), ...defaultBurger(cat, builder).layers.map((l) => l.asset)];
+  const presets = data.presets.filter((p) => p.builder === builder.key);
+  const hero = presets.find((p) => p.badge) ?? presets[0];
+  const burger = which === "hero" && hero ? hero.layers : defaultBurger(cat, builder).layers.map((l) => l.asset);
+  const keys = [...(builder.stage_asset ? [builder.stage_asset] : []), ...burger];
   const layers = keys.map((k) => resolveBurgerAsset(DEFAULT_PACK!, k)).filter((l): l is ResolvedLayer => !!l);
   return { layers, canvas: DEFAULT_PACK.canvas_width };
 }
 
-const SHELL = shellLayers();
+const SHELLS = { default: shellLayers("default"), hero: shellLayers("hero") };
 
-export function StaticStack({ width }: { width: number }) {
+export function StaticStack({ width, which = "default", maxHeight }: { width: number; which?: "default" | "hero"; maxHeight?: number }) {
+  const SHELL = SHELLS[which];
   if (!SHELL) return null;
   const geo = stackGeometry(SHELL.layers);
-  const s = width / SHELL.canvas;
+  const units = geo.maxTop - geo.minBottom;
+  const w = maxHeight && units * (width / SHELL.canvas) > maxHeight ? (maxHeight / units) * SHELL.canvas : width;
+  const s = w / SHELL.canvas;
   return (
-    <div className="relative" style={{ width, height: (geo.maxTop - geo.minBottom) * s }} aria-hidden="true">
+    <div className="relative" style={{ width: w, height: units * s }} aria-hidden="true">
       {SHELL.layers.map((l, i) => (
         // eslint-disable-next-line @next/next/no-img-element -- pack art
         <img
@@ -38,7 +46,7 @@ export function StaticStack({ width }: { width: number }) {
           alt=""
           fetchPriority={i === SHELL.layers.length - 1 ? "high" : undefined}
           className="absolute start-0"
-          style={{ width, height: l.height * s, bottom: (geo.placements[i]!.bottom - geo.minBottom) * s, zIndex: i + 1 }}
+          style={{ width: w, height: l.height * s, bottom: (geo.placements[i]!.bottom - geo.minBottom) * s, zIndex: i + 1 }}
         />
       ))}
     </div>
@@ -73,6 +81,38 @@ export function BuilderShell() {
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-[104px] rounded-[20px] bg-white shadow-[0_3px_10px_rgb(42_26_18/0.06)]" />
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** Same frame as the customer home: header, the dark hero with the hero burger, two cards. */
+export function HomeShell() {
+  return (
+    <div className="min-h-dvh bg-paper" aria-busy="true">
+      <div className="mx-auto flex w-full max-w-md flex-col pt-[calc(var(--safe-top)+12px)]">
+        <div className="flex items-center gap-3 px-4 pb-2">
+          <span className="size-[42px] rounded-[13px] bg-brand" />
+          <span className="flex flex-1 flex-col gap-1.5">
+            <span className={`h-4 w-28 ${bar}`} />
+            <span className={`h-3 w-40 ${bar}`} />
+          </span>
+          <span className={`h-11 w-14 ${bar}`} />
+          <span className="size-11 rounded-full bg-ink" />
+        </div>
+        <section className="relative mx-4 mt-1 flex min-h-[300px] flex-col overflow-hidden rounded-[28px] bg-ink px-5 pb-5 pt-5">
+          <div className="pointer-events-none absolute -bottom-24 -end-20 size-72 rounded-full opacity-40 blur-3xl" style={{ background: "var(--brand)" }} />
+          <div className="relative mt-auto flex items-end justify-between gap-2 pt-3">
+            <span className="h-12 w-36 rounded-full bg-brand" />
+            <div className="-mb-1 -me-1">
+              <StaticStack width={150} which="hero" maxHeight={170} />
+            </div>
+          </div>
+        </section>
+        <div className="grid grid-cols-2 gap-3 px-4 pt-3.5">
+          <span className="h-[150px] rounded-[22px] bg-white shadow-[0_6px_18px_rgb(42_26_18/0.07)]" />
+          <span className="h-[150px] rounded-[22px] border-2 border-dashed border-brand bg-brand-soft" />
+        </div>
       </div>
     </div>
   );
