@@ -8,7 +8,7 @@ import { useMotionOk } from "@/lib/useMotionOk";
 import { useDemo } from "@/store/demo";
 import { useT } from "@/i18n";
 import dynamic from "next/dynamic";
-import { useCan3D, useShot } from "@/components/burger3d/use3D";
+import { useBoot3D, useShot, useWant3D } from "@/components/burger3d/use3D";
 import type { Layer } from "@/engine/stack";
 
 const Burger3D = dynamic(() => import("@/components/burger3d/Burger3D"), { ssr: false });
@@ -129,16 +129,21 @@ function BurgerStack2D({ layers, stage, width: wanted, build = false, breathe = 
 }
 
 /**
- * A burger picture. In 3D: heroes (build) are live, spinning 3D scenes;
- * thumbnails are cached 3D renders. Falls back to the 2D pack art.
+ * A burger picture. Paints the 2D pack art first; after the page is
+ * interactive, heroes (build) become live spinning 3D scenes and thumbnails
+ * become cached 3D renders, each swapped in place without moving the layout.
  */
 export function BurgerStack(props: Props) {
   const { layers, stage, width, build = false, breathe = false, gapMs = 300, className = "", maxHeight } = props;
   const keys = useMemo(() => (stage ? [stage, ...layers] : [...layers]), [stage, layers]);
-  const can3D = useCan3D(keys);
-  const live = !!can3D && build && width >= 140;
+  const want3D = useWant3D(keys);
+  const booted = useBoot3D();
+  const on3D = !!want3D && booted;
+  const liveSize = build && width >= 140;
+  const live = on3D && liveSize;
+  const [ready, setReady] = useState(false);
   const px = Math.min(768, Math.round(width * Math.min(2, typeof window === "undefined" ? 2 : window.devicePixelRatio || 1)));
-  const shot = useShot(keys, "burger", px, !!can3D && !live);
+  const shot = useShot(keys, "burger", px, on3D && !liveSize);
   const motionOk = useMotionOk();
   const sound = useDemo((s) => s.prefs.sound);
   const { pick } = useT();
@@ -146,33 +151,51 @@ export function BurgerStack(props: Props) {
   const label = layers.map((k) => (pack?.burger[k] ? pick(pack.burger[k]!.name) : "")).filter(Boolean).join(" · ");
   const asLayers = useMemo<Layer[]>(() => layers.map((asset, i) => ({ id: i + 1, asset })), [layers]);
 
-  if (can3D === false) return <BurgerStack2D {...props} />;
-  const estAspect = shot?.aspect ?? 0.9;
-  let w = width;
-  if (maxHeight && w * estAspect > maxHeight) w = maxHeight / estAspect;
-  if (live) {
+  // Never going to be 3D: the plain 2D picture, sized as it always was.
+  if (want3D === false) return <BurgerStack2D {...props} />;
+
+  if (liveSize) {
     const h = Math.min(maxHeight ?? width * 1.4, width * 1.25);
     return (
-      <div className={className} style={{ width, height: h }}>
-        <Burger3D
-          layers={asLayers}
-          stage={stage}
-          width={width * 0.82}
-          maxHeight={h}
-          gapMs={gapMs}
-          spin={breathe}
-          motion={motionOk}
-          sound={sound}
-          label={label}
-        />
+      <div className={`relative ${className}`} style={{ width, height: h }}>
+        {!(live && ready) && (
+          <div className="absolute inset-0 flex items-end justify-center">
+            <BurgerStack2D {...props} className="" maxHeight={h} />
+          </div>
+        )}
+        {live && (
+          <div className="absolute inset-0 transition-opacity duration-300" style={{ opacity: ready ? 1 : 0 }}>
+            <Burger3D
+              layers={asLayers}
+              stage={stage}
+              width={width * 0.82}
+              maxHeight={h}
+              gapMs={gapMs}
+              animateFirst={false}
+              spin={breathe}
+              motion={motionOk}
+              sound={sound}
+              onReady={() => setReady(true)}
+              label={label}
+            />
+          </div>
+        )}
       </div>
     );
   }
+
+  const aspect = 0.9;
+  let w = width;
+  if (maxHeight && w * aspect > maxHeight) w = maxHeight / aspect;
   return (
-    <div className={`relative ${className}`} style={{ width: w, height: w * estAspect }} role="img" aria-label={label}>
-      {shot && (
+    <div className={`relative ${className}`} style={{ width: w, height: w * aspect }} role="img" aria-label={label}>
+      {shot ? (
         // eslint-disable-next-line @next/next/no-img-element -- a 3D render as a data URL
         <img src={shot.url} alt="" draggable={false} className="byo-fade-in size-full select-none object-contain" />
+      ) : (
+        <div className="absolute inset-0 flex items-end justify-center" aria-hidden="true">
+          <BurgerStack2D {...props} className="" width={w * 0.86} maxHeight={w * aspect} />
+        </div>
       )}
     </div>
   );

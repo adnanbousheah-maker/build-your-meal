@@ -11,8 +11,9 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import type { Layer } from "@/engine/stack";
-import { buildIngredient, disposeObject, type Entry } from "./ingredients";
+import { buildIngredient, disposeObject, setCheapMaterials, type Entry } from "./ingredients";
 import { createStudio, setupRenderer } from "./studio";
+import { fail3D, isLowPower } from "./support";
 import { steamPuff } from "./textures";
 
 export interface Burger3DProps {
@@ -33,6 +34,8 @@ export interface Burger3DProps {
   sound: boolean;
   onLand?: () => void;
   onLeave?: () => void;
+  /** Called once the first frame is on screen (shaders compiled). */
+  onReady?: () => void;
   label: string;
   className?: string;
 }
@@ -92,7 +95,14 @@ export default function Burger3D(props: Burger3DProps) {
   useEffect(() => {
     const canvas = canvasRef.current!;
     const host = hostRef.current!;
-    const e = createEngine(canvas, host, latest);
+    let e: ReturnType<typeof createEngine>;
+    try {
+      e = createEngine(canvas, host, latest);
+    } catch (err) {
+      // No WebGL after all (blocked GPU, too many contexts): back to the 2D art.
+      fail3D(err);
+      return;
+    }
     engine.current = e;
     return () => {
       e.dispose();
@@ -124,10 +134,18 @@ export default function Burger3D(props: Burger3DProps) {
 }
 
 function createEngine(canvas: HTMLCanvasElement, host: HTMLDivElement, propsRef: { current: Burger3DProps }) {
+  // Phones: standard materials, no reflection bake, 512px shadows, 1.5x pixels.
+  const cheap = isLowPower();
+  setCheapMaterials(cheap);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   setupRenderer(renderer);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  const { scene } = createStudio(renderer, 1024);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cheap ? 1.5 : 2));
+  const { scene } = createStudio(renderer, cheap ? 512 : 1024, cheap);
+  // Nothing is drawn until the shaders have compiled (off the main thread
+  // where the browser can), so the first drop doesn't stutter.
+  let warm = false;
+  let warming = false;
+  let readySent = false;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 200);
   const stack = new THREE.Group();
   scene.add(stack);
@@ -219,6 +237,8 @@ function createEngine(canvas: HTMLCanvasElement, host: HTMLDivElement, propsRef:
     }
 
     const live = new Map(nodes.filter((n) => n.phase !== 2).map((n) => [n.id, n]));
+    // Layers already on the burger (a new layer slides in only under these).
+    const settled = new Set(want.filter((w) => live.get(w.id)?.key === w.key).map((w) => w.id));
     const next: Node[] = [];
     let entering = 0;
     const fresh = first || replay;
@@ -241,7 +261,7 @@ function createEngine(canvas: HTMLCanvasElement, host: HTMLDivElement, propsRef:
       if (!made) return;
       stack.add(made.obj);
       if (animate && w.id !== STAGE_ID) {
-        const hasAbove = !fresh && i < want.length - 1;
+        const hasAbove = !fresh && want.slice(i + 1).some((x) => settled.has(x.id));
         arm(made, (fresh ? i : entering) * gap + (fresh ? 120 : 0), hasAbove);
         entering++;
       } else {
@@ -297,7 +317,29 @@ function createEngine(canvas: HTMLCanvasElement, host: HTMLDivElement, propsRef:
     // Settle instantly when nothing animates.
     if (!camReady || !p.motion) layoutInstant();
     first = false;
+    if (!warm && !warming) warmUp();
     kick();
+  }
+
+  function warmUp() {
+    warming = true;
+    // Compile every layer, including ones still waiting to drop in.
+    const hidden: THREE.Object3D[] = [];
+    stack.traverse((o) => {
+      if (!o.visible) {
+        hidden.push(o);
+        o.visible = true;
+      }
+    });
+    const done = () => {
+      warm = true;
+      kick();
+    };
+    renderer
+      .compileAsync(scene, camera)
+      .catch(() => undefined)
+      .then(done);
+    hidden.forEach((o) => (o.visible = false));
   }
 
   function stackTargets(): { targets: Map<Node, number>; height: number } {
@@ -543,13 +585,17 @@ function createEngine(canvas: HTMLCanvasElement, host: HTMLDivElement, propsRef:
 
     if (frameCamera(height, !p.motion)) busy = true;
     renderer.render(scene, camera);
+    if (!readySent) {
+      readySent = true;
+      requestAnimationFrame(() => propsRef.current.onReady?.());
+    }
 
     if (busy) raf = requestAnimationFrame(step);
     else running = false;
   }
 
   function kick() {
-    if (running || !visible) return;
+    if (running || !visible || !warm) return;
     running = true;
     last = now();
     raf = requestAnimationFrame(step);

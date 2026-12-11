@@ -9,7 +9,7 @@ import { playPop, playWhoosh } from "@/lib/sound";
 import { useDemo } from "@/store/demo";
 import { useT } from "@/i18n";
 import dynamic from "next/dynamic";
-import { useCan3D } from "@/components/burger3d/use3D";
+import { useBoot3D, useWant3D } from "@/components/burger3d/use3D";
 
 const Burger3D = dynamic(() => import("@/components/burger3d/Burger3D"), { ssr: false });
 
@@ -241,41 +241,57 @@ function Stage2D({ layers, stage, width, maxHeight, replayKey, animateFirst = tr
 }
 
 /**
- * The live burger: real-time 3D when the device can, the 2D pack art
- * otherwise (no WebGL, ?flat=1, or a restaurant's own uploaded photos).
+ * The builder's stage. It always paints the light 2D stack first; once the
+ * page is interactive the 3D burger loads behind it and fades in on its first
+ * frame, in the same box, so nothing jumps.
  */
 export function Stage(props: Props) {
   const { layers, stage, ghost } = props;
   const keys = [stage, ghost, ...layers.map((l) => l.asset)];
-  const can3D = useCan3D(keys);
+  const want3D = useWant3D(keys);
+  const booted = useBoot3D();
+  const on3D = !!want3D && booted;
+  const [ready, setReady] = useState(false);
+  // 3D that arrives after the 2D stack was already showing doesn't replay the build.
+  const [late] = useState(() => !booted);
   const sound = useDemo((s) => s.prefs.sound);
   const motionOk = useMotionOk();
   const pack = usePack();
   const { pick, t } = useT();
-  if (can3D === null) return <div className={props.className} style={{ height: props.maxHeight }} aria-hidden="true" />;
-  if (!can3D) return <Stage2D {...props} />;
+  const show3D = on3D && ready;
   const label =
     layers
       .map((l) => (pack?.burger[l.asset] ? pick(pack.burger[l.asset]!.name) : ""))
       .filter(Boolean)
       .join(" · ") || t("order.emptyStage");
   return (
-    <Burger3D
-      layers={layers}
-      stage={stage}
-      width={props.width}
-      maxHeight={props.maxHeight}
-      replayKey={props.replayKey}
-      animateFirst={props.animateFirst}
-      onRemove={props.onRemove}
-      ghost={ghost}
-      gapMs={props.gapMs ?? 170}
-      motion={motionOk}
-      sound={sound}
-      onLand={sound ? playPop : undefined}
-      onLeave={sound ? playWhoosh : undefined}
-      label={label}
-      className={props.className}
-    />
+    <div className={`relative ${props.className ?? ""}`} style={{ height: props.maxHeight }}>
+      {!show3D && (
+        <div className="absolute inset-0">
+          <Stage2D {...props} className="size-full" />
+        </div>
+      )}
+      {on3D && (
+        <div className="absolute inset-0 transition-opacity duration-300" style={{ opacity: ready ? 1 : 0 }}>
+          <Burger3D
+            layers={layers}
+            stage={stage}
+            width={props.width}
+            maxHeight={props.maxHeight}
+            replayKey={props.replayKey}
+            animateFirst={late ? false : props.animateFirst}
+            onRemove={props.onRemove}
+            ghost={ghost}
+            gapMs={props.gapMs ?? 170}
+            motion={motionOk}
+            sound={sound}
+            onLand={sound ? playPop : undefined}
+            onLeave={sound ? playWhoosh : undefined}
+            onReady={() => setReady(true)}
+            label={label}
+          />
+        </div>
+      )}
+    </div>
   );
 }

@@ -7,7 +7,8 @@ import { useT } from "@/i18n";
 import { useDemo } from "@/store/demo";
 import { cartCount, useCart } from "@/store/cart";
 import { assetUrl } from "@/engine/pack";
-import { useCan3D, useShot } from "@/components/burger3d/use3D";
+import { useWant3D } from "@/components/burger3d/use3D";
+import { thumbUrl } from "@/components/burger3d/keys";
 import { usePack } from "@/lib/packs";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { LangToggle } from "@/components/ui/LangToggle";
@@ -98,24 +99,32 @@ export function BackButton({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** An ingredient's own art from the pack (bun shows its top). */
-export function IngredientArt({ asset, className = "", alt = "", px = 192 }: { asset: string | undefined; className?: string; alt?: string; px?: number }) {
+/**
+ * An ingredient's picture (bun shows its top): the 3D render made ahead of
+ * time (public/3d/*.webp), or the pack art when the 3D look is off, the
+ * restaurant uploaded its own photo, or the render is missing.
+ */
+export function IngredientArt({ asset, className = "", alt = "" }: { asset: string | undefined; className?: string; alt?: string; px?: number }) {
   const pack = usePack();
   const overrides = useDemo((s) => s.assetOverrides);
-  const can3D = useCan3D([asset]);
-  const shot = useShot(asset ? [asset] : [], "ingredient", px, !!can3D && !!asset);
+  const want3D = useWant3D([asset]);
+  const [broken, setBroken] = useState(false);
   const url = pack && asset ? assetUrl(pack, asset, overrides) : null;
-  if (can3D) {
-    if (!shot)
-      return (
-        <span className={`flex items-center justify-center ${className}`} aria-hidden="true">
-          <span className="h-1/2 w-2/3 animate-pulse rounded-full bg-[color-mix(in_oklab,currentColor_8%,transparent)]" />
-        </span>
-      );
-    // eslint-disable-next-line @next/next/no-img-element -- a 3D render as a data URL
-    return <img src={shot.url} alt={alt} draggable={false} className={`byo-fade-in object-contain ${className}`} />;
+  if (want3D && asset && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- pre-rendered 3D art
+      <img
+        src={thumbUrl(asset)}
+        alt={alt}
+        draggable={false}
+        decoding="async"
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className={`object-contain ${className}`}
+      />
+    );
   }
-  if (!url || can3D === null) return <span className={className} aria-hidden="true" />;
+  if (!url || want3D === null) return <span className={className} aria-hidden="true" />;
   // eslint-disable-next-line @next/next/no-img-element -- pack art
   return <img src={url} alt={alt} draggable={false} decoding="async" className={`object-contain ${className}`} />;
 }

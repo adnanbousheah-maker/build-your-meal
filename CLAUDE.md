@@ -64,16 +64,52 @@ animations/animations.css   CSS motion library (byo-* classes)
   of layers below, lid close + steam, sauce squeeze, fly-out on removal,
   side-entry when a layer goes under existing ones, camera pull-back as the
   stack grows, drag to spin, long-press to remove. The loop sleeps when idle.
-- `snapshot.ts`: ONE shared off-screen renderer that renders thumbnails to
-  cached data URLs, so a page uses at most one WebGL context for all of them.
+- **First load stays light.** Pages paint the 2D pack art first. `boot.ts`
+  starts 3D only after the page is interactive (first touch/key, or idle after
+  load); `Stage` and `BurgerStack` then fade the 3D in over the 2D in the same
+  box (no layout shift). Never import `three`, `ingredients.ts`, `studio.ts` or
+  `snapshot.ts` statically from a page or shared component: go through
+  `use3D.ts` / `keys.ts` / `support.ts` (three-free) and dynamic `import()`.
+- Option-card thumbnails and the seed preset burgers are **pre-rendered** to
+  `public/3d/` (`<key>.webp`, `preset-<key>.webp`; presets are listed by their
+  layers in `preset-shots.json`). After changing a model in `ingredients.ts` or
+  a seed preset, run `pnpm build && pnpm start`, then
+  `CHROME=/path/to/chrome pnpm thumbs:3d`, and commit the images. `keys.ts`
+  lists the 3D keys (unit tests keep it and `preset-shots.json` in step).
+- `snapshot.ts`: ONE shared off-screen renderer for the other burger
+  thumbnails (cart, edited presets), loaded after boot. One photo at a time:
+  build + `compileAsync` in one idle frame, render in the next, encode with
+  `toBlob` (never a blocking `toDataURL`). Cached.
 - `studio.ts`: renderer settings (Neutral tone mapping, sRGB), lights from the
-  top-left (matches the 2D packs), soft ground shadow, `canUse3D()`.
+  top-left (matches the 2D packs), soft ground shadow. On phones
+  (`isLowPower()` in `support.ts`) it skips the reflection bake (PMREM), uses
+  512px shadows, 1.5× pixels and MeshStandard instead of MeshPhysical.
+  `?hq3d` forces the full studio.
+- `Burger3D` compiles shaders (`compileAsync`) before its first frame and
+  calls `onReady`; nothing shows until then.
 - Falls back to 2D when: no WebGL, `?flat=1` or `localStorage byo:flat=1`, a
   key has no 3D model, or the restaurant uploaded its own photo for a key.
+  No test WebGL context is made up front (it costs as much as the real one);
+  if the real context fails, `fail3D()` switches every 3D spot back to 2D.
+- Anything that first appears after hydration must not out-size the static
+  shell's first paint with an opacity fade-in, or Lighthouse counts it as the
+  late LCP; the builder's coach intro opens once fonts and the stage settle.
 - `?debug3d` in the URL shows whether 3D is on and why.
 - Respect `useMotionOk()` (reduced motion / fast mode): no animation, same result.
 
 ## Rules
+- **Money is integer minor units** (JOD = 3 decimals). Format only at the edge
+  with `Intl.NumberFormat`; never do money maths on formatted strings or floats.
+- **Halal context:** no pork anywhere in seeds, copy or models ("beef bacon",
+  never "bacon").
+- **Customer text** (names, burger names) is length-limited and
+  profanity-filtered (ar + en): always pass it through `cleanCustomerText`
+  (`src/engine/text.ts`).
+- **No hard-coded UI text:** every string lives in `messages/ar.json` and
+  `messages/en.json`. Use `ms-/me-/ps-/pe-/start/end`, never left/right.
+- **Speed:** Lighthouse mobile performance ≥ 90 on the builder route is the
+  goal (never merge below 85). Measure the median of 3 runs on a gzip server
+  (`pnpm start`) with `?nosw`, on `/order/build/` and `/order/`.
 - Customer picks go through `selectIngredient` (limits are enforced there).
   Engine code stays pure; UI never re-implements stack rules.
 - Layer order is by category (`autoRank` in `stack.ts`), not by tap order.

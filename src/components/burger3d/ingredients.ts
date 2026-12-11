@@ -105,8 +105,24 @@ function polarDisc(
 function std(opts: THREE.MeshStandardMaterialParameters) {
   return new THREE.MeshStandardMaterial({ vertexColors: true, ...opts });
 }
+/** Phones get MeshStandard: clearcoat, sheen and transmission cost shader time and barely show at that size. */
+let cheap = false;
+export function setCheapMaterials(v: boolean) {
+  cheap = v;
+}
+const PHYSICAL_ONLY = ["clearcoat", "clearcoatRoughness", "sheen", "sheenColor", "sheenRoughness", "transmission", "thickness", "ior", "specularIntensity", "specularColor", "iridescence"];
+function phys(opts: THREE.MeshPhysicalMaterialParameters): THREE.MeshStandardMaterial {
+  if (!cheap) return new THREE.MeshPhysicalMaterial(opts);
+  const o: Record<string, unknown> = { ...opts };
+  const coat = typeof opts.clearcoat === "number" ? opts.clearcoat : 0;
+  for (const k of PHYSICAL_ONLY) delete o[k];
+  const rough = typeof opts.roughness === "number" ? opts.roughness : 1;
+  o.roughness = Math.max(0.12, rough * (1 - coat * 0.25));
+  return new THREE.MeshStandardMaterial(o as THREE.MeshStandardMaterialParameters);
+}
+
 function glossy(opts: THREE.MeshPhysicalMaterialParameters) {
-  return new THREE.MeshPhysicalMaterial({ vertexColors: true, clearcoat: 1, clearcoatRoughness: 0.18, ...opts });
+  return phys({ vertexColors: true, clearcoat: 1, clearcoatRoughness: 0.18, ...opts });
 }
 
 function mesh(g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[]) {
@@ -159,7 +175,7 @@ function bunTop(style: BunStyle, seed: number): Built {
   group.add(
     mesh(
       g,
-      new THREE.MeshPhysicalMaterial({
+      phys({
         vertexColors: true,
         roughness: 0.62 - style.gloss * 0.3,
         clearcoat: style.gloss * 0.6,
@@ -414,8 +430,8 @@ function texturedDisc(radius: number, h: number, top: THREE.Texture, side: strin
       }
     });
   }
-  const sideM = new THREE.MeshPhysicalMaterial({ color: side, roughness: 0.4, clearcoat: 0.5 });
-  const capM = new THREE.MeshPhysicalMaterial({ map: top, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+  const sideM = phys({ color: side, roughness: 0.4, clearcoat: 0.5 });
+  const capM = phys({ map: top, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.2 });
   const me = mesh(g, [sideM, capM, capM]);
   me.position.y = h / 2;
   return me;
@@ -450,8 +466,8 @@ function jalapeno(seed: number): Built {
 
 function onion(seed: number, color = "#a8467f"): Built {
   const group = new THREE.Group();
-  const skin = new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.8, transmission: 0.1, thickness: 0.3 });
-  const flesh = new THREE.MeshPhysicalMaterial({ color: "#f1e4ee", roughness: 0.3, clearcoat: 0.8 });
+  const skin = phys({ color, roughness: 0.3, clearcoat: 0.8 });
+  const flesh = phys({ color: "#f1e4ee", roughness: 0.3, clearcoat: 0.8 });
   const centers: [number, number][] = [[-1.6, -0.8], [1.8, 1.2]];
   centers.forEach(([cx, cz], s) => {
     for (let i = 0; i < 4; i++) {
@@ -512,7 +528,7 @@ function sauce(color: string, seed: number): Built {
   group.add(mesh(g, mat));
   // drips over the edge of whatever is below
   const r = rng(seed);
-  const dripMat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const dripMat = phys({ color, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
   // A few short drips, like a real squeeze (not a fence).
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2 + r() * 1.4;
@@ -578,7 +594,7 @@ function egg(seed: number): Built {
   group.add(mesh(g, glossy({ roughness: 0.25, clearcoat: 0.7, side: THREE.DoubleSide })));
   const yolk = new THREE.Mesh(
     new THREE.SphereGeometry(1.75, 40, 20),
-    new THREE.MeshPhysicalMaterial({ color: "#f59a0e", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0.6, sheenColor: col("#ffd27a") }),
+    phys({ color: "#f59a0e", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05, sheen: 0.6, sheenColor: col("#ffd27a") }),
   );
   yolk.scale.set(1, 0.5, 1);
   yolk.position.set(0.5, 0.22, -0.3);
@@ -701,6 +717,11 @@ const BUILDERS: Record<string, (seed: number) => Built> = {
 
 export function hasIngredient(key: string): boolean {
   return key in BUILDERS;
+}
+
+/** Every key with a 3D builder (keys.ts must list the same ones). */
+export function ingredientKeys(): string[] {
+  return Object.keys(BUILDERS);
 }
 
 /** Build a fresh 3D ingredient. `variant` adds small per-layer variety. */

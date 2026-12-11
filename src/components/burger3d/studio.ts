@@ -31,13 +31,25 @@ export interface Studio {
   ground: THREE.Group;
 }
 
-export function createStudio(renderer: THREE.WebGLRenderer, shadowSize = 1024): Studio {
+/**
+ * `cheap` (phones): no baked reflections (the PMREM bake is the single most
+ * expensive step at start-up), so the lights carry a little more instead.
+ */
+export function createStudio(renderer: THREE.WebGLRenderer, shadowSize = 1024, cheap = false): Studio {
   const scene = new THREE.Scene();
-  scene.environment = environment(renderer);
-  scene.environmentIntensity = 0.55;
+  if (!cheap) {
+    scene.environment = environment(renderer);
+    scene.environmentIntensity = 0.55;
+  }
 
-  const hemi = new THREE.HemisphereLight(0xfff6e8, 0x8a5a3a, 0.7);
+  const hemi = new THREE.HemisphereLight(0xfff6e8, 0x8a5a3a, cheap ? 1.35 : 0.7);
   scene.add(hemi);
+  if (cheap) {
+    // Soft front light standing in for the reflections of the room.
+    const front = new THREE.DirectionalLight(0xfff4e6, 0.9);
+    front.position.set(-2, 6, 14);
+    scene.add(front);
+  }
 
   // Key light from the top-left, like the old 2D pack.
   const key = new THREE.DirectionalLight(0xfff0d8, 2.4);
@@ -81,29 +93,4 @@ export function createStudio(renderer: THREE.WebGLRenderer, shadowSize = 1024): 
   scene.add(ground);
 
   return { scene, key, ground };
-}
-
-/** WebGL is available and not disabled by the user (?flat=1). */
-let webgl: boolean | null = null;
-/** Why 3D is on or off (shown with ?debug3d). */
-export let why3D = "";
-export function canUse3D(): boolean {
-  if (typeof window === "undefined") return false;
-  if (webgl !== null) return webgl;
-  try {
-    if (new URLSearchParams(window.location.search).has("flat") || window.localStorage.getItem("byo:flat") === "1") {
-      webgl = false;
-      why3D = "flat";
-      return false;
-    }
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
-    webgl = !!gl;
-    why3D = gl ? (gl instanceof WebGL2RenderingContext ? "webgl2" : "webgl1") : "no-webgl";
-    (gl as WebGLRenderingContext | null)?.getExtension("WEBGL_lose_context")?.loseContext();
-  } catch (e) {
-    webgl = false;
-    why3D = "error: " + String(e);
-  }
-  return webgl;
 }

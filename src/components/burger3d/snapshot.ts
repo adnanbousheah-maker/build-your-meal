@@ -4,8 +4,11 @@
  * the page holds a single WebGL context for all of them.
  */
 import * as THREE from "three";
-import { buildIngredient, disposeObject } from "./ingredients";
+import { buildIngredient, disposeObject, setCheapMaterials } from "./ingredients";
 import { createStudio, setupRenderer, type Studio } from "./studio";
+import { fail3D, isLowPower } from "./support";
+
+const cheap = typeof window !== "undefined" && isLowPower();
 
 export interface Shot {
   url: string;
@@ -32,16 +35,28 @@ function getRenderer(): THREE.WebGLRenderer | null {
       renderer = null;
       studio = null;
     });
-  } catch {
+  } catch (err) {
     renderer = null;
+    fail3D(err);
   }
   return renderer;
 }
 
-function render(keys: string[], kind: ShotKind, px: number): Shot | null {
+interface Staged {
+  r: THREE.WebGLRenderer;
+  group: THREE.Group;
+  cam: THREE.OrthographicCamera;
+  W: number;
+  H: number;
+  aspect: number;
+}
+
+/** Build the scene for one photo. Shaders are compiled separately (see flush). */
+function stage(keys: string[], kind: ShotKind, px: number): Staged | null {
   const r = getRenderer();
   if (!r) return null;
-  studio ??= createStudio(r, 1024);
+  setCheapMaterials(cheap);
+  studio ??= createStudio(r, 512, cheap);
   const { scene, ground } = studio;
   const group = new THREE.Group();
   let y = 0;
@@ -85,44 +100,71 @@ function render(keys: string[], kind: ShotKind, px: number): Shot | null {
   cam.bottom = cy - half * aspect;
   cam.updateProjectionMatrix();
 
-  const W = Math.round(px), H = Math.round(px * aspect);
-  r.setPixelRatio(1);
-  r.setSize(W, H, false);
-  r.render(scene, cam);
-  const url = r.domElement.toDataURL("image/png");
-  scene.remove(group);
-  disposeObject(group);
-  return { url, aspect };
+  return { r, group, cam, W: Math.round(px), H: Math.round(px * aspect), aspect };
 }
 
-function flush() {
-  scheduled = false;
-  const start = performance.now();
-  while (queue.length) {
-    const job = queue.shift()!;
-    let shot: Shot | null = null;
-    try {
-      shot = render(job.keys, job.kind, job.px);
-    } catch {
-      shot = null;
+/** Render, then encode off the main thread (toBlob), never a blocking toDataURL. */
+function shoot(st: Staged): Promise<Shot | null> {
+  const { r, group, cam, W, H, aspect } = st;
+  let blob: Promise<Blob | null> = Promise.resolve(null);
+  try {
+    if (studio) {
+      r.setPixelRatio(1);
+      r.setSize(W, H, false);
+      r.render(studio.scene, cam);
+      const canvas = r.domElement;
+      blob = new Promise((res) => canvas.toBlob(res, "image/webp", 0.9));
     }
-    if (shot) cache.set(job.id, shot);
-    for (const cb of waiting.get(job.id) ?? []) cb(shot);
-    waiting.delete(job.id);
-    // Stay responsive: yield every ~12 ms.
-    if (performance.now() - start > 12 && queue.length) {
-      schedule();
-      return;
-    }
+  } finally {
+    studio?.scene.remove(group);
+    disposeObject(group);
   }
+  return blob.then((b) => (b ? { url: URL.createObjectURL(b), aspect } : null));
+}
+
+function finish(id: string, shot: Shot | null) {
+  if (shot) cache.set(id, shot);
+  for (const cb of waiting.get(id) ?? []) cb(shot);
+  waiting.delete(id);
+}
+
+const idle = (fn: () => void) => {
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (ric) ric(fn, { timeout: 400 });
+  else setTimeout(fn, 16);
+};
+
+/**
+ * One photo at a time, each split over idle frames: build the scene and start
+ * compiling its shaders (async where the GPU allows), then render in a later
+ * frame. No single task has to wait for a shader compile and a render together.
+ */
+async function flush() {
+  const job = queue.shift();
+  if (!job) {
+    scheduled = false;
+    return;
+  }
+  let shot: Shot | null = null;
+  try {
+    const st = stage(job.keys, job.kind, job.px);
+    if (st && studio) {
+      await st.r.compileAsync(studio.scene, st.cam).catch(() => undefined);
+      await new Promise<void>((res) => idle(res));
+      shot = await shoot(st);
+    }
+  } catch {
+    shot = null;
+  }
+  finish(job.id, shot);
+  scheduled = false;
+  if (queue.length) schedule();
 }
 
 function schedule() {
   if (scheduled) return;
   scheduled = true;
-  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  if (ric) ric(flush, { timeout: 120 });
-  else setTimeout(flush, 16);
+  idle(() => void flush());
 }
 
 export function shotId(keys: readonly string[], kind: ShotKind, px: number): string {

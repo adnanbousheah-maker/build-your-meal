@@ -184,12 +184,24 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
   /* ---- teaching: intro once, then one tip at a time ---- */
   const introSeen = useSeen("intro");
   const [helpOpen, setHelpOpen] = useState(false);
-  const introOpen = helpOpen || (introSeen === false && !fastMode && !ready);
+  // Let the stage and fonts paint first; the intro then slides in over a finished page.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    let off = false;
+    const done = () => !off && setSettled(true);
+    const fonts = typeof document !== "undefined" && document.fonts ? document.fonts.ready : Promise.resolve();
+    const timer = setTimeout(() => void fonts.then(() => requestAnimationFrame(() => requestAnimationFrame(done))), 350);
+    return () => {
+      off = true;
+      clearTimeout(timer);
+    };
+  }, []);
+  const introOpen = helpOpen || (settled && introSeen === false && !fastMode && !ready);
   const spinSeen = useSeen("tipSpin");
   const holdSeen = useSeen("tipHold");
   const nextSeen = useSeen("tipNext");
   const stackCount = s.layers.length;
-  const tipId: string | null = introOpen
+  const tipId: string | null = introOpen || !settled
     ? null
     : stackCount === 0
       ? "tipBun"
@@ -253,7 +265,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
         {/* the table the burger sits on */}
         <div className="pointer-events-none absolute inset-x-[-10%] bottom-[-38%] h-[62%] rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_8%,#f7e7d1),transparent)]" />
         <div className={`absolute start-3.5 top-3.5 z-10 ${s.layers.length ? "" : "invisible"}`}>
-          <span key={title?.key ?? "none"} className="byo-fade-in inline-flex rounded-2xl bg-ink/90 px-3 py-1.5 text-[13px] font-bold text-paper shadow-md backdrop-blur">
+          <span key={title?.key ?? "none"} className="byo-fade-in inline-flex rounded-2xl bg-ink/90 px-3 py-1.5 text-[13px] font-bold text-paper shadow-md">
             {title ? pick(title.title) : t("order.defaultTitle")}
           </span>
         </div>
@@ -280,10 +292,10 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
           <Hand size={34} className="byo-hand-swipe pointer-events-none absolute start-1/2 top-[46%] -ms-4 text-ink/70 drop-shadow" aria-hidden="true" />
         )}
         {s.layers.length === 0 && (
-          <p className="byo-fade-in absolute inset-x-8 top-[16%] text-center text-[15px] font-bold leading-relaxed text-brand-strong">{t("order.emptyHint")}</p>
+          <p className="byo-pop absolute inset-x-8 top-[16%] text-center text-[15px] font-bold leading-relaxed text-brand-strong">{t("order.emptyHint")}</p>
         )}
         {s.layers.length > 0 && (
-          <div className="pointer-events-none absolute bottom-3 start-3.5 z-10 rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-bold text-ink/70 backdrop-blur">
+          <div className="pointer-events-none absolute bottom-3 start-3.5 z-10 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold text-ink/70">
             {t("order.cmLayers", { cm: num(height.cm), n: num(s.layers.length) })}
           </div>
         )}

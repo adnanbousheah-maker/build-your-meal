@@ -1,0 +1,14 @@
+{
+  "bun_sesame_bottom|sauce_garlic|lettuce|patty_beef|cheese_cheddar|tomato|onion|pickles|sauce_ketchup|bun_sesame_top": {
+    "url": "/3d/preset-classic.webp",
+    "aspect": 0.766
+  },
+  "bun_brioche_bottom|sauce_house|patty_beef|cheese_cheddar|patty_beef|cheese_swiss|beef_bacon|onion_rings_fried|egg|bun_brioche_top": {
+    "url": "/3d/preset-monster.webp",
+    "aspect": 1.092
+  },
+  "bun_black_bottom|sauce_spicy|lettuce|patty_chicken_crispy|cheese_halloumi|jalapeno|avocado|mushroom|bun_black_top": {
+    "url": "/3d/preset-black_halloumi.webp",
+    "aspect": 0.782
+  }
+}

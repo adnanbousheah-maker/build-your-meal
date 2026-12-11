@@ -73,7 +73,7 @@ export function CoachIntro({ open, onClose }: { open: boolean; onClose: () => vo
     onClose();
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="coach-title">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50" role="dialog" aria-modal="true" aria-labelledby="coach-title">
       <div className="byo-sheet-up mx-3 mb-[calc(var(--safe-bottom)+12px)] w-full max-w-[26rem] rounded-[30px] bg-paper p-5 shadow-2xl">
         <div className="flex items-center justify-between">
           <div className="flex gap-1.5" aria-label={`${num(i + 1)} / ${num(CARDS.length)}`}>
