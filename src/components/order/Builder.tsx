@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Sparkles, Zap } from "lucide-react";
+import { Check, CircleHelp, Hand, Sparkles, Zap } from "lucide-react";
 import { useT } from "@/i18n";
 import { useDemo } from "@/store/demo";
 import { useCart } from "@/store/cart";
@@ -34,8 +34,7 @@ import type { Builder as BuilderT, BuilderStep, Ingredient } from "@/engine/type
 import { Stage } from "@/components/builder/Stage";
 import { BackButton, IngredientArt, useToastOffset } from "./parts";
 import { useHeight } from "@/lib/hooks";
-
-const METER_MAX_CM = 18;
+import { CoachIntro, CoachTip, useSeen } from "./Coach";
 
 /** The burger builder: live stage on top, one step at a time below. */
 export function Builder() {
@@ -182,6 +181,33 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
     setOffer(null);
   };
 
+  /* ---- teaching: intro once, then one tip at a time ---- */
+  const introSeen = useSeen("intro");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const introOpen = helpOpen || (introSeen === false && !fastMode && !ready);
+  const spinSeen = useSeen("tipSpin");
+  const holdSeen = useSeen("tipHold");
+  const nextSeen = useSeen("tipNext");
+  const stackCount = s.layers.length;
+  const tipId: string | null = introOpen
+    ? null
+    : stackCount === 0
+      ? "tipBun"
+      : stackCount >= 2 && spinSeen === false
+        ? "tipSpin"
+        : stackCount >= 4 && holdSeen === false
+          ? "tipHold"
+          : stepIdx === 0 && stackCount >= 2 && nextSeen === false
+            ? "tipNext"
+            : null;
+  const tipText = tipId ? t(`coach.${tipId}` as "coach.tipBun") : "";
+
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = tabsRef.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    el?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [stepIdx]);
+
   const rule = stepRule(step);
   const options = useMemo(
     () => (step.categories ? cat.data.ingredients.filter((i) => !i.hidden && step.categories!.includes(i.category)) : []),
@@ -194,6 +220,15 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
       <header className="flex items-center justify-between gap-2 px-4 pb-2">
         <BackButton href={draft.editingId ? "/order/cart/" : "/order/"} label={t("common.back")} />
         <h1 className="truncate text-[17px] font-bold">{pick(builder.name)}</h1>
+        <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          aria-label={t("coach.help")}
+          className="grid size-11 place-items-center rounded-full bg-ink/6 text-ink active:scale-95"
+        >
+          <CircleHelp size={19} aria-hidden="true" />
+        </button>
         <button
           type="button"
           aria-pressed={fastMode}
@@ -205,61 +240,61 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
           <Zap size={15} aria-hidden="true" />
           {t("order.fastMode")}
         </button>
+        </div>
       </header>
 
-      {/* Stage */}
+      {/* Stage: a warm little photo studio for the burger */}
       <section
         ref={stageRef}
-        className="relative mx-4 shrink-0 overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_50%_40%,#fff,color-mix(in_oklab,var(--brand)_14%,var(--paper)))]"
-        style={{ height: "clamp(210px, 34dvh, 310px)" }}
+        className="relative mx-3 shrink-0 overflow-hidden rounded-[32px] bg-[radial-gradient(120%_85%_at_50%_30%,#fffdf8_0%,color-mix(in_oklab,var(--brand)_10%,#fff6ea)_55%,color-mix(in_oklab,var(--brand)_22%,#f4e3cc)_100%)] shadow-[inset_0_-30px_60px_-30px_rgb(120_60_20/0.18)]"
+        style={{ height: "clamp(260px, 44dvh, 420px)" }}
         aria-label={t("order.holdToRemove")}
       >
+        {/* the table the burger sits on */}
+        <div className="pointer-events-none absolute inset-x-[-10%] bottom-[-38%] h-[62%] rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_8%,#f7e7d1),transparent)]" />
         <div className={`absolute start-3.5 top-3.5 z-10 ${s.layers.length ? "" : "invisible"}`}>
-          <span
-            key={title?.key ?? "none"}
-            className="byo-pop inline-flex rounded-2xl bg-ink px-3 py-1.5 text-[13px] font-bold text-paper"
-          >
+          <span key={title?.key ?? "none"} className="byo-fade-in inline-flex rounded-2xl bg-ink/90 px-3 py-1.5 text-[13px] font-bold text-paper shadow-md backdrop-blur">
             {title ? pick(title.title) : t("order.defaultTitle")}
           </span>
         </div>
-        {/* Height meter */}
-        <div className="absolute end-4 top-4 z-10 flex flex-col items-center gap-1.5">
-          <span className="text-[13px] font-bold text-brand-text">{t("order.cm", { n: height.cm })}</span>
-          <div className="relative h-[clamp(120px,22dvh,200px)] w-2.5 overflow-hidden rounded-full bg-ink/8">
-            <div
-              className="absolute inset-0 origin-bottom rounded-full bg-[linear-gradient(var(--color-gold),var(--brand))] transition-transform duration-500"
-              style={{ transform: `scaleY(${Math.min(1, height.cm / METER_MAX_CM)})` }}
-            />
-          </div>
-        </div>
         {/* Price chips */}
-        <div className="pointer-events-none absolute inset-x-0 top-12 z-20 flex justify-center">
+        <div className="pointer-events-none absolute inset-x-0 top-14 z-20 flex justify-center">
           {chips.map((c) => (
             <span key={c.id} className="byo-chip text-lg">
               {c.text}
             </span>
           ))}
         </div>
-        <div className="absolute inset-x-0 bottom-6 flex justify-center">
+        <div className="absolute inset-x-0 bottom-0 top-10">
           <Stage
             layers={s.layers}
             stage={builder.stage_asset}
-            width={220}
-            maxHeight={Math.max(110, stageH - 78)}
+            width={210}
+            maxHeight={Math.max(180, stageH - 40)}
             replayKey={draft.nonce}
             animateFirst={draft.origin !== "direct" && draft.origin !== "edit"}
             onRemove={onRemove}
           />
         </div>
-        {s.layers.length === 0 ? (
-          <p className="byo-pop absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-base font-bold text-brand-strong">{t("order.emptyHint")}</p>
-        ) : (
-          <p className="absolute inset-x-0 bottom-1.5 text-center text-[11px] text-muted">{t("order.holdToRemove")}</p>
+        {tipId === "tipSpin" && (
+          <Hand size={34} className="byo-hand-swipe pointer-events-none absolute start-1/2 top-[46%] -ms-4 text-ink/70 drop-shadow" aria-hidden="true" />
         )}
+        {s.layers.length === 0 && (
+          <p className="byo-fade-in absolute inset-x-8 top-[38%] text-center text-[15px] font-bold leading-relaxed text-brand-strong">{t("order.emptyHint")}</p>
+        )}
+        {s.layers.length > 0 && (
+          <div className="pointer-events-none absolute bottom-3 start-3.5 z-10 rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-bold text-ink/70 backdrop-blur">
+            {t("order.cmLayers", { cm: num(height.cm), n: num(s.layers.length) })}
+          </div>
+        )}
+        <div className="pointer-events-none absolute inset-x-3 bottom-12 z-30 flex justify-center">
+          <CoachTip id={tipId} text={tipText} />
+        </div>
       </section>
+      <CoachIntro open={introOpen} onClose={() => setHelpOpen(false)} />
 
       {/* Step tabs */}
-      <nav className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto px-4 pt-3" aria-label={t("order.stepOf", { n: stepIdx + 1, total: steps.length })}>
+      <nav ref={tabsRef} className="no-scrollbar flex shrink-0 snap-x gap-1.5 overflow-x-auto scroll-px-4 px-4 pt-3" aria-label={t("order.stepOf", { n: stepIdx + 1, total: steps.length })}>
         {steps.map((st, i) => {
           const done = i !== stepIdx && visited.has(i) && !issues.some((x) => x.step === st.key);
           return (
@@ -268,7 +303,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
               type="button"
               onClick={() => go(i)}
               aria-current={i === stepIdx ? "step" : undefined}
-              className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[13px] font-bold ${
+              className={`flex h-9 shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-bold transition-colors ${
                 i === stepIdx ? "bg-ink text-paper" : done ? "bg-brand-tint text-brand-strong" : "bg-ink/5 font-medium text-ink"
               }`}
             >
@@ -317,11 +352,16 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => pickIngredient(ing)}
-                    className={`flex h-[104px] flex-col items-center justify-center gap-1 rounded-[20px] border-[2.5px] px-1 text-center transition-colors active:scale-[.96] ${
-                      on ? "border-brand bg-brand-soft" : "border-transparent bg-white shadow-[0_3px_10px_rgb(42_26_18/0.06)]"
-                    } ${shake === ing.key ? "byo-shake" : ""}`}
+                    className={`relative flex h-[118px] flex-col items-center justify-center gap-0.5 rounded-[22px] border-[2.5px] px-1 text-center transition-[colors,transform] active:scale-[.95] ${
+                      on ? "border-brand bg-brand-soft shadow-[0_6px_18px_-6px_color-mix(in_oklab,var(--brand)_45%,transparent)]" : "border-transparent bg-white shadow-[0_3px_10px_rgb(42_26_18/0.06)]"
+                    } ${shake === ing.key ? "byo-shake" : ""} ${tipId === "tipBun" && !on ? "byo-pulse-ring" : ""}`}
                   >
-                    <IngredientArt asset={ing.asset ?? ing.asset_top} className="h-9 w-[86px]" />
+                    {on && (
+                      <span className="byo-pop absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-brand text-brand-ink">
+                        <Check size={13} strokeWidth={3} aria-hidden="true" />
+                      </span>
+                    )}
+                    <IngredientArt asset={ing.asset ?? ing.asset_top} className="h-[54px] w-[92px]" />
                     <span className="line-clamp-1 text-sm font-bold">{pick(ing.name)}</span>
                     <span className="text-xs text-muted">{ing.price > 0 ? money(ing.price, { sign: true }) : " "}</span>
                   </button>

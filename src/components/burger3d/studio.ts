@@ -85,20 +85,25 @@ export function createStudio(renderer: THREE.WebGLRenderer, shadowSize = 1024): 
 
 /** WebGL is available and not disabled by the user (?flat=1). */
 let webgl: boolean | null = null;
+/** Why 3D is on or off (shown with ?debug3d). */
+export let why3D = "";
 export function canUse3D(): boolean {
   if (typeof window === "undefined") return false;
   if (webgl !== null) return webgl;
   try {
     if (new URLSearchParams(window.location.search).has("flat") || window.localStorage.getItem("byo:flat") === "1") {
       webgl = false;
+      why3D = "flat";
       return false;
     }
     const c = document.createElement("canvas");
     const gl = c.getContext("webgl2") ?? c.getContext("webgl");
     webgl = !!gl;
+    why3D = gl ? (gl instanceof WebGL2RenderingContext ? "webgl2" : "webgl1") : "no-webgl";
     (gl as WebGLRenderingContext | null)?.getExtension("WEBGL_lose_context")?.loseContext();
-  } catch {
+  } catch (e) {
     webgl = false;
+    why3D = "error: " + String(e);
   }
   return webgl;
 }

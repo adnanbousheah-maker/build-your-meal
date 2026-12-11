@@ -14,6 +14,7 @@ import { ThemeSync } from "./ThemeSync";
 import { Toaster } from "@/components/ui/Toaster";
 import { BuilderShell, HomeShell } from "@/components/order/Shells";
 import { useUi } from "@/lib/ui";
+import { Debug3D } from "@/components/burger3d/Debug3D";
 
 // Not needed for the first paint: loaded after the screen is up.
 const ComingSoonSheet = dynamic(() => import("@/components/ui/ComingSoonSheet").then((m) => m.ComingSoonSheet), { ssr: false });
@@ -71,6 +72,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       {soonMounted && <ComingSoonSheet />}
       {settingsMounted && <SettingsSheet />}
       <Toaster />
+      <Debug3D />
       <TourBar />
     </>
   );

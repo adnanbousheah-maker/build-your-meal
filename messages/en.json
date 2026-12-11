@@ -242,7 +242,9 @@
     "home": "Home",
     "sideAdded": "Added: {name}",
     "pickFirst": "{step} before you continue 👆",
-    "emptyHint": "Empty for now — start by picking your bun 👇"
+    "emptyHint": "Nothing here yet. Pick a bun below and watch it build 👇",
+    "cmLayers": "{cm} cm · {n} layers",
+    "spinHint": "Drag to spin"
   },
   "kitchen": {
     "title": "Kitchen",
@@ -463,5 +465,22 @@
     "brandTitle": "Now it's your restaurant",
     "brandShort": "Brand",
     "brandBody": "Change the name and colour and upload the logo — the whole app changes in front of you. In “Ingredients” you change prices and upload real photos."
+  },
+  "coach": {
+    "t1": "Build it layer by layer",
+    "b1": "Pick below and watch every layer land on your burger, the way it really looks.",
+    "t2": "Spin it, see every side",
+    "b2": "Drag the burger left and right. Press and hold any layer to take it off.",
+    "t3": "Price as you go",
+    "b3": "Every pick shows its price. When you're done, one tap adds it to your cart.",
+    "skip": "Skip",
+    "next": "Next",
+    "go": "Let's build",
+    "help": "How do I build?",
+    "tipBun": "Every burger starts with a bun. Pick one 👇",
+    "tipSpin": "Try it: drag the burger to spin it 360°",
+    "tipHold": "Press and hold any layer to take it off",
+    "tipNext": "Nice! Continue to the next step below",
+    "gotIt": "Got it"
   }
 }

@@ -159,3 +159,13 @@
 /* ---------- 3D renders fade in when ready ---------- */
 @keyframes byo-fade-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 .byo-fade-in { animation: byo-fade-in 260ms var(--ease-out) both; }
+
+/* ---------- coach (customer teaching) ---------- */
+@keyframes byo-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.byo-sheet-up { animation: byo-sheet-up 360ms var(--ease-out) both; }
+@keyframes byo-coach-icon { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-4deg); } }
+.byo-coach-icon { animation: byo-coach-icon 2.4s ease-in-out infinite; }
+@keyframes byo-hand-swipe { 0%,100% { transform: translateX(-26px) rotate(-8deg); opacity: 0; } 15%,85% { opacity: 1; } 50% { transform: translateX(26px) rotate(8deg); } }
+.byo-hand-swipe { animation: byo-hand-swipe 1.8s ease-in-out 3; }
+@keyframes byo-pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.byo-pulse-ring { animation: byo-pulse-ring 1.4s ease-out infinite; }
