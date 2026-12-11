@@ -272,7 +272,7 @@ function patty(st: PattyStyle, seed: number): Built {
   });
   const group = new THREE.Group();
   group.add(mesh(g, glossy({ roughness: st.grill ? 0.72 : 0.6, clearcoat: st.grill ? 0.25 : 0.1, clearcoatRoughness: 0.5 })));
-  return { object: group, thickness: H * 0.95, entry: "drop" };
+  return { object: group, thickness: H + st.bump * 0.8, entry: "drop" };
 }
 
 /* ------------------------------------------------------------------ */
@@ -280,30 +280,32 @@ function patty(st: PattyStyle, seed: number): Built {
 /* ------------------------------------------------------------------ */
 
 function cheeseSlice(color: string, seed: number, holes = false): Built {
-  const g = new THREE.PlaneGeometry(9.8, 9.8, 56, 56);
+  const g = new THREE.PlaneGeometry(9.8, 9.8, 64, 64);
   g.rotateX(-Math.PI / 2);
   g.rotateY(0.35 + (seed % 7) * 0.05);
   displace(g, (p) => {
     const r = Math.hypot(p.x, p.z);
-    const over = Math.max(0, r - 4.7);
-    p.y = 0.08 - Math.pow(over, 1.55) * 0.95 + noise3(p.x * 0.5, 0, p.z * 0.5, seed) * 0.05 * over;
+    // Flat on top, then melts over the patty's edge (Ø ≈ 10.9).
+    const over = Math.max(0, r - 5.0);
+    const dropDown = Math.pow(over, 1.2) * 1.15;
+    p.y = 0.24 - r * 0.012 - dropDown + noise3(p.x * 0.5, 0, p.z * 0.5, seed) * 0.08 * over;
     if (over > 0) {
-      const pull = 1 - Math.min(0.25, over * 0.06);
+      const pull = (5.0 + Math.min(over, 0.45) + Math.max(0, over - 0.45) * 0.25) / r;
       p.x *= pull;
       p.z *= pull;
     }
-    p.y = Math.max(p.y, -2.3);
+    p.y = Math.max(p.y, -0.95);
   });
   const c0 = col(color);
   paint(g, (p) => c0.clone().multiplyScalar(1 + noise3(p.x, 0, p.z, seed) * 0.05 - Math.max(0, -p.y) * 0.05));
-  const m = glossy({ roughness: 0.38, clearcoat: 0.45, side: THREE.DoubleSide, sheen: 0.3, sheenColor: col("#fff1c0") });
+  const m = glossy({ roughness: 0.38, clearcoat: 0.45, side: THREE.DoubleSide, sheen: 0.12, sheenColor: col("#ffe2a0") });
   if (holes) {
     m.alphaMap = swissHoles();
     m.alphaTest = 0.5;
   }
   const group = new THREE.Group();
   group.add(mesh(g, m));
-  return { object: group, thickness: 0.22, entry: "drop" };
+  return { object: group, thickness: 0.3, entry: "drop" };
 }
 
 function mozzarella(seed: number): Built {
@@ -354,7 +356,7 @@ function halloumi(seed: number): Built {
 
 function lettuce(seed: number): Built {
   const group = new THREE.Group();
-  const inner = col("#d4ec8e"), outer = col("#3f9a2a"), vein = col("#e9f7b8");
+  const inner = col("#cfe1a0"), outer = col("#4f9636"), vein = col("#e6f2c4");
   for (let k = 0; k < 2; k++) {
     const s = seed + k * 13;
     const g = polarDisc(
@@ -501,7 +503,7 @@ const SAUCES: Record<string, string> = {
 };
 
 function sauce(color: string, seed: number): Built {
-  const R = (a: number) => 4.4 + fbm(Math.cos(a) * 1.8, Math.sin(a) * 1.8, 0, seed) * 1.1;
+  const R = (a: number) => 5.0 + fbm(Math.cos(a) * 1.8, Math.sin(a) * 1.8, 0, seed) * 1.0;
   const g = polarDisc(R, (t) => 0.2 * (1 - Math.pow(t, 3.5)) + 0.02, 12, 96);
   const c0 = col(color);
   paint(g, (p) => c0.clone().multiplyScalar(1 + noise3(p.x * 2, 0, p.z * 2, seed) * 0.04));
@@ -511,18 +513,19 @@ function sauce(color: string, seed: number): Built {
   // drips over the edge of whatever is below
   const r = rng(seed);
   const dripMat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + r() * 0.8;
-    const len = 0.5 + r() * 1.1;
-    const dg = new THREE.CapsuleGeometry(0.2 + r() * 0.08, len, 4, 10);
-    const dm = mesh(dg, dripMat);
-    const rad = Math.max(R(a), 5.1) + 0.12;
-    dm.position.set(Math.cos(a) * rad, 0.05 - len / 2, Math.sin(a) * rad);
+  // A few short drips, like a real squeeze (not a fence).
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + r() * 1.4;
+    const len = 0.15 + r() * 0.45;
+    const rad = R(a) * 1.0;
+    const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10), dripMat);
+    tongue.scale.set(1, 0.4, 1.5);
+    tongue.position.set(Math.cos(a) * rad, 0.1, Math.sin(a) * rad);
+    tongue.rotation.y = -a;
+    group.add(tongue);
+    const dm = mesh(new THREE.CapsuleGeometry(0.17 + r() * 0.06, len, 4, 10), dripMat);
+    dm.position.set(Math.cos(a) * (rad + 0.3), 0.02 - len / 2, Math.sin(a) * (rad + 0.3));
     group.add(dm);
-    const join = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), dripMat);
-    join.scale.set(1.3, 0.55, 1.3);
-    join.position.set(Math.cos(a) * (rad - 0.25), 0.08, Math.sin(a) * (rad - 0.25));
-    group.add(join);
   }
   return { object: group, thickness: 0.18, entry: "squeeze" };
 }
@@ -639,13 +642,13 @@ function avocado(seed: number): Built {
 
 function board(): Built {
   const group = new THREE.Group();
-  const g = new THREE.CylinderGeometry(8.6, 8.4, 1.2, 72, 1);
+  const g = new THREE.CylinderGeometry(7.4, 7.2, 1.1, 72, 1);
   const side = new THREE.MeshStandardMaterial({ color: "#8a5a2e", roughness: 0.75 });
   const top = new THREE.MeshStandardMaterial({ map: woodTop(), roughness: 0.65 });
   const me = mesh(g, [side, top, side]);
-  me.position.y = 0.6;
+  me.position.y = 0.55;
   group.add(me);
-  return { object: group, thickness: 1.2, entry: "stage" };
+  return { object: group, thickness: 1.1, entry: "stage" };
 }
 
 function wrapPaper(seed: number): Built {
@@ -677,7 +680,7 @@ const BUILDERS: Record<string, (seed: number) => Built> = {
   patty_beef: (s) => patty(PATTIES.patty_beef!, s),
   patty_chicken_crispy: (s) => patty(PATTIES.patty_chicken_crispy!, s),
   patty_veggie: (s) => patty(PATTIES.patty_veggie!, s),
-  cheese_cheddar: (s) => cheeseSlice("#f29d12", s),
+  cheese_cheddar: (s) => cheeseSlice("#f08c00", s),
   cheese_swiss: (s) => cheeseSlice("#f1dc8e", s, true),
   cheese_mozzarella: (s) => mozzarella(s),
   cheese_halloumi: (s) => halloumi(s),

@@ -280,7 +280,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
           <Hand size={34} className="byo-hand-swipe pointer-events-none absolute start-1/2 top-[46%] -ms-4 text-ink/70 drop-shadow" aria-hidden="true" />
         )}
         {s.layers.length === 0 && (
-          <p className="byo-fade-in absolute inset-x-8 top-[38%] text-center text-[15px] font-bold leading-relaxed text-brand-strong">{t("order.emptyHint")}</p>
+          <p className="byo-fade-in absolute inset-x-8 top-[16%] text-center text-[15px] font-bold leading-relaxed text-brand-strong">{t("order.emptyHint")}</p>
         )}
         {s.layers.length > 0 && (
           <div className="pointer-events-none absolute bottom-3 start-3.5 z-10 rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-bold text-ink/70 backdrop-blur">

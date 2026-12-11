@@ -106,7 +106,12 @@ export function IngredientArt({ asset, className = "", alt = "", px = 192 }: { a
   const shot = useShot(asset ? [asset] : [], "ingredient", px, !!can3D && !!asset);
   const url = pack && asset ? assetUrl(pack, asset, overrides) : null;
   if (can3D) {
-    if (!shot) return <span className={className} aria-hidden="true" />;
+    if (!shot)
+      return (
+        <span className={`flex items-center justify-center ${className}`} aria-hidden="true">
+          <span className="h-1/2 w-2/3 animate-pulse rounded-full bg-[color-mix(in_oklab,currentColor_8%,transparent)]" />
+        </span>
+      );
     // eslint-disable-next-line @next/next/no-img-element -- a 3D render as a data URL
     return <img src={shot.url} alt={alt} draggable={false} className={`byo-fade-in object-contain ${className}`} />;
   }

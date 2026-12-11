@@ -1,80 +1,95 @@
-# CLAUDE.md — Build-Your-Meal
+# CLAUDE.md — ابنِ وجبتك (Build Your Meal)
 
-> **CURRENT PLAN: `docs/PLAN.md` (burger only, no payments).** It overrides DEMO_BRIEF where they
-> differ. Customer selection must go through `selectIngredient` (enforced limits).
->
-> **CURRENT GOAL: the demo.** Read `docs/DEMO_BRIEF.md` first. It overrides
-> BUILD_PLAN.md and drops Supabase/auth for now (browser storage only). The
-> rules below still apply except those about Supabase, RLS and Realtime.
+A phone-first demo where a customer **builds a burger layer by layer** and
+watches it come together in real-time 3D. Staff train on the same builder.
+It is a static Next.js export with no backend: every bit of data lives in the
+browser (IndexedDB), so the demo works from one link, offline, with no login.
 
-You are building a web app where food is built like a game. One builder engine,
-two modes: **customer ordering** and **staff training**. Read these first:
+**Current focus:** the building experience itself (3D burger, animation,
+teaching the customer how to build) and overall polish. The kitchen screen
+and order sync stay as they are for now; don't spend effort there unless asked.
 
-1. `docs/ARCHITECTURE.md` — system design, request paths, scaling rules (follow it).
-2. `docs/BUILD_PLAN.md` — phases, tasks and acceptance criteria. Work phase by phase.
-3. `data/seed/demo-restaurant.json` — the menu, builders, upsells, training recipes.
-4. `assets/README.md` + `assets/packs/flat-warm/manifest.json` — the image contract.
-5. `animations/` — the motion library (`animations.css`, `animations.js`) and
-   `gallery.html`, a working reference for every animation. Port, don't reinvent.
-6. `supabase/migrations/0001_init.sql` — tested schema with RLS and `place_order`.
-7. `design/` — screen designs (if present) to match.
-
-## Stack (do not swap without asking)
-Next.js (App Router) + TypeScript (strict) · Tailwind with logical properties ·
-next-intl (ar default, RTL; en) · Zustand · Motion (Framer Motion) where the CSS
-library is not enough · zod · Supabase (Postgres, Auth, Realtime Broadcast,
-Storage) · Vercel · Vitest + Playwright · k6 for load tests · Sentry.
-
-## Repo layout
+## Commands
+```bash
+pnpm install
+pnpm dev          # syncs asset packs, then next dev
+pnpm typecheck    # sync packs + next typegen + tsc --noEmit
+pnpm lint         # eslint (react-hooks rules are strict: no setState in effects, no ref writes in render)
+pnpm test         # vitest (tests/unit, ~130 tests, engine is pure TS)
+pnpm build        # static export to out/
 ```
-app/[locale]/...            routes (see ARCHITECTURE §7)
-app/api/...                 route handlers
-src/engine/                 PURE TypeScript: stack, fill, pricing, upsell, titles, training/score, rush, i18n
-src/components/builder/     Stage (burger), Glass (drink), StepTabs, OptionGrid, BottomBar
-src/components/train/       RecipeCard, Timer, ScoreSheet, Badge
-src/lib/supabase/           server + browser clients
-public/packs/<id>/          asset packs (copy assets/packs/* here at build)
-public/animations/          animations.css (imported globally)
-supabase/migrations/        SQL
-tests/unit, tests/e2e, tests/load
-```
+Run lint, typecheck, test and build before every push. CI runs the same.
 
-## Non-negotiable rules
-- **Arabic first.** `dir="rtl"` for ar. Never hard-code UI text: everything in
-  `messages/ar.json` + `messages/en.json`. Use `ms-/me-/ps-/pe-/start/end`, never
-  `ml-/mr-/left/right` for layout. Arrows and step order flip in RTL.
-- **Money is integer minor units** (JOD = 3 decimals). Format only at the edge with `Intl.NumberFormat`.
-- **The engine is pure and shared.** No React, no fetch inside `src/engine`. The
-  server re-prices every order with it; never trust a client total.
-- **No server call while building.** Building is client state only.
-- **Images are data.** Never import an ingredient image directly; resolve
-  `asset key → pack manifest → (restaurant override?) → URL`. Layers are placed by
-  the manifest's `base` and `stack_height` (see `assets/README.md`).
-- **Animations: transform/opacity only**, respect `prefers-reduced-motion`, and
-  offer a "fast mode" toggle that skips build animations.
-- **Realtime only for kitchen and manager screens**, via Broadcast channels
-  `kitchen:{branch_id}`. Customers and trainees never open a socket.
-- **RLS stays on.** Service-role key only in server code. Add an RLS test for
-  every new table.
-- Customer text (names, burger names) is length-limited and profanity-filtered (ar + en).
-- Halal context: no pork items anywhere in seeds or copy ("beef bacon", not "bacon").
+## Stack (what is really here)
+- Next.js 16 App Router, `output: "export"` (static, no server, no API routes).
+  Read `node_modules/next/dist/docs/` before using a Next API you're unsure of.
+- React 19, TypeScript strict, Tailwind 4 (logical properties: `ms-`, `ps-`, `start-`).
+- Zustand stores in `src/store/` (demo data, cart, orders, training), persisted with idb-keyval.
+- zod for every external input (imports, sync messages, pack manifests).
+- **three.js** for the burger (no react-three-fiber, no downloaded models).
+- i18n: our own tiny `src/i18n` + `messages/ar.json` and `messages/en.json`.
+  Arabic (Levantine, RTL) is the default; every UI string needs both files.
+- Sounds are synthesized (`src/lib/sound.ts`), no audio files.
 
-## Commands (set these up in phase 0)
+Not used (old docs may mention them): next-intl, Framer Motion, Playwright,
+Sentry, Supabase, `app/[locale]`, drinks. `supabase/` and `tests/load/` are
+leftovers from an earlier plan.
+
+## Map
 ```
-pnpm dev | pnpm build | pnpm lint | pnpm typecheck
-pnpm test           # vitest (engine must stay ≥ 90% covered)
-pnpm e2e            # playwright, runs in ar and en, mobile viewport 390x844
-pnpm db:reset       # supabase db reset (migrations + seed)
-pnpm seed           # load data/seed/*.json into menu_drafts + publish v1 + training_recipes
-k6 run tests/load/k6-orders.js
+src/app/                    routes: / (landing), /order, /order/build, /order/cart,
+                            /order/done, /train, /kitchen, /admin, /lab
+src/engine/                 PURE logic, fully unit-tested: stack.ts (layers, ordering,
+                            limits), pricing, upsell, titles, pack.ts (manifest contract),
+                            expr.ts (safe expression language, no eval)
+src/components/burger3d/    the 3D burger (see below)
+src/components/builder/Stage.tsx   live burger: 3D when possible, 2D pack art otherwise
+src/components/pack/BurgerStack.tsx burger pictures: live 3D hero or cached 3D render
+src/components/order/       customer flow; Builder.tsx is the main screen,
+                            Coach.tsx teaches the customer (intro + tips)
+src/components/train/       staff training (learn, practice, rush)
+assets/packs/<id>/          2D art packs + manifest (fallback and admin photo overrides)
+data/seed/demo-restaurant.json     the demo menu, builder steps, upsells, recipes
+animations/animations.css   CSS motion library (byo-* classes)
 ```
 
-## Definition of done for any task
-Typecheck, lint, unit and e2e green; works in ar (RTL) and en; works at 390 px
-wide; no layout shift when layers animate; Lighthouse mobile performance ≥ 90 on
-the builder route.
+## The 3D burger (`src/components/burger3d/`)
+- `ingredients.ts`: every ingredient is **modelled in code** (lathe/polar-grid
+  geometry, noise, vertex colours, canvas textures). Units are centimetres,
+  y up, each layer sits on y=0 and declares its `thickness` and `entry`
+  (`drop`, `lid`, `squeeze`, `stage`). To add an ingredient: add a builder to
+  `BUILDERS` under the same asset key as the pack manifest. Unknown keys fall
+  back to 2D automatically.
+- `Burger3D.tsx`: the live scene. A small spring loop: drop + bounce, squash
+  of layers below, lid close + steam, sauce squeeze, fly-out on removal,
+  side-entry when a layer goes under existing ones, camera pull-back as the
+  stack grows, drag to spin, long-press to remove. The loop sleeps when idle.
+- `snapshot.ts`: ONE shared off-screen renderer that renders thumbnails to
+  cached data URLs, so a page uses at most one WebGL context for all of them.
+- `studio.ts`: renderer settings (Neutral tone mapping, sRGB), lights from the
+  top-left (matches the 2D packs), soft ground shadow, `canUse3D()`.
+- Falls back to 2D when: no WebGL, `?flat=1` or `localStorage byo:flat=1`, a
+  key has no 3D model, or the restaurant uploaded its own photo for a key.
+- `?debug3d` in the URL shows whether 3D is on and why.
+- Respect `useMotionOk()` (reduced motion / fast mode): no animation, same result.
 
-## Placeholder notice
-The `flat-warm` image pack is a **test pack**. Build everything so a new pack can
-replace it by adding a folder and changing `restaurants.asset_pack`. Do not tune
-code to the look of these placeholder images.
+## Rules
+- Customer picks go through `selectIngredient` (limits are enforced there).
+  Engine code stays pure; UI never re-implements stack rules.
+- Layer order is by category (`autoRank` in `stack.ts`), not by tap order.
+- No new runtime dependency without a reason; prefer code over assets. Any
+  third-party asset must have a licence that allows it, credited in `CREDITS.md`.
+- Mobile first: check every screen at 390×844. Tap targets ≥ 44px.
+- Text: short, warm, Levantine Arabic first, then English.
+- Work on a branch and open a preview deploy (Vercel builds every branch).
+  Never push to `main` or touch production without the owner's say-so.
+
+## Teaching the customer (Coach)
+`Coach.tsx`: a 3-card intro the first time the builder opens, then one tip at
+a time (`tipBun`, `tipSpin`, `tipHold`, `tipNext`), each shown once and stored
+in `localStorage` under `byo:coach:*`. The `?` button in the builder header
+reopens the intro. Keep tips one line and only when they help right now.
+
+## Skills
+- `.claude/skills/burger-art-direction/` — how ingredients should look and move.
+- `.claude/skills/visual-check/` — how to check a change on a phone-sized screen.

@@ -198,7 +198,7 @@ function createEngine(canvas: HTMLCanvasElement, host: HTMLDivElement, propsRef:
     n.phase = -1;
     n.startAt = now() + delay;
     n.landed = false;
-    n.side = fromSide;
+    n.side = fromSide && n.entry !== "squeeze";
     n.grow = 0;
     n.obj.visible = false;
   }
@@ -343,7 +343,8 @@ function createEngine(canvas: HTMLCanvasElement, host: HTMLDivElement, propsRef:
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const bunCm = 11.6;
     const dWidth = (bunCm * size.h) / (2 * tanHalf * Math.max(40, p.width));
-    const dFitW = (15 * size.h) / (2 * tanHalf * size.w);
+    const hasStage = nodes.some((n) => n.id === STAGE_ID);
+    const dFitW = ((hasStage ? 17.5 : 14) * size.h) / (2 * tanHalf * size.w);
     const dHeight = ((height + 5.5) * 1.08) / (2 * tanHalf) / Math.cos(ELEVATION * 0.6);
     const wantDist = Math.max(dWidth, dFitW, dHeight, 18);
     const wantLook = Math.max(2.2, height * 0.5 + 0.3);
