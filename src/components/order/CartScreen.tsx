@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Minus, Plus, ShoppingBag, Trash2, Utensils } from "lucide-react";
+import { CupSoda, Minus, Plus, ShoppingBag, Trash2, Utensils } from "lucide-react";
 import { useT } from "@/i18n";
 import { useCart, type BurgerItem, type CustomerItem } from "@/store/cart";
 import { useOrders } from "@/store/orders";
@@ -128,7 +128,8 @@ export function CartScreen() {
               >
                 {t("order.addIt")}
               </button>
-              <Utensils size={84} className="absolute bottom-3 end-4 rotate-12 text-gold/80" aria-hidden="true" />
+              {/* A meal = fries + a soft drink: a drink cup reads clearly at this size. */}
+              <CupSoda size={76} strokeWidth={1.6} className="absolute bottom-4 end-5 -rotate-6 text-gold/85" aria-hidden="true" />
             </section>
           )}
 
