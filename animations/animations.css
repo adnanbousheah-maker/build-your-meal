@@ -155,3 +155,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* ---------- 3D renders fade in when ready ---------- */
+@keyframes byo-fade-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.byo-fade-in { animation: byo-fade-in 260ms var(--ease-out) both; }

@@ -7,6 +7,7 @@ import { useT } from "@/i18n";
 import { useDemo } from "@/store/demo";
 import { cartCount, useCart } from "@/store/cart";
 import { assetUrl } from "@/engine/pack";
+import { useCan3D, useShot } from "@/components/burger3d/use3D";
 import { usePack } from "@/lib/packs";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { LangToggle } from "@/components/ui/LangToggle";
@@ -98,11 +99,18 @@ export function BackButton({ href, label }: { href: string; label: string }) {
 }
 
 /** An ingredient's own art from the pack (bun shows its top). */
-export function IngredientArt({ asset, className = "", alt = "" }: { asset: string | undefined; className?: string; alt?: string }) {
+export function IngredientArt({ asset, className = "", alt = "", px = 192 }: { asset: string | undefined; className?: string; alt?: string; px?: number }) {
   const pack = usePack();
   const overrides = useDemo((s) => s.assetOverrides);
+  const can3D = useCan3D([asset]);
+  const shot = useShot(asset ? [asset] : [], "ingredient", px, !!can3D && !!asset);
   const url = pack && asset ? assetUrl(pack, asset, overrides) : null;
-  if (!url) return <span className={className} aria-hidden="true" />;
+  if (can3D) {
+    if (!shot) return <span className={className} aria-hidden="true" />;
+    // eslint-disable-next-line @next/next/no-img-element -- a 3D render as a data URL
+    return <img src={shot.url} alt={alt} draggable={false} className={`byo-fade-in object-contain ${className}`} />;
+  }
+  if (!url || can3D === null) return <span className={className} aria-hidden="true" />;
   // eslint-disable-next-line @next/next/no-img-element -- pack art
   return <img src={url} alt={alt} draggable={false} decoding="async" className={`object-contain ${className}`} />;
 }

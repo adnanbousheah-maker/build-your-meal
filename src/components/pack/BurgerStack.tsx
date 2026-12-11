@@ -7,6 +7,11 @@ import { usePack } from "@/lib/packs";
 import { useMotionOk } from "@/lib/useMotionOk";
 import { useDemo } from "@/store/demo";
 import { useT } from "@/i18n";
+import dynamic from "next/dynamic";
+import { useCan3D, useShot } from "@/components/burger3d/use3D";
+import type { Layer } from "@/engine/stack";
+
+const Burger3D = dynamic(() => import("@/components/burger3d/Burger3D"), { ssr: false });
 
 interface Props {
   /** Asset keys, bottom to top. */
@@ -36,7 +41,7 @@ function animationFor(layer: ResolvedLayer): string {
  * Draws a burger purely from the pack manifest (geometry + files), so a new
  * image pack or an uploaded photo changes the look without code changes.
  */
-export function BurgerStack({ layers, stage, width: wanted, build = false, breathe = false, gapMs = 300, className = "", maxHeight }: Props) {
+function BurgerStack2D({ layers, stage, width: wanted, build = false, breathe = false, gapMs = 300, className = "", maxHeight }: Props) {
   const pack = usePack();
   const { pick } = useT();
   const overrides = useDemo((s) => s.assetOverrides);
@@ -119,6 +124,56 @@ export function BurgerStack({ layers, stage, width: wanted, build = false, breat
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A burger picture. In 3D: heroes (build) are live, spinning 3D scenes;
+ * thumbnails are cached 3D renders. Falls back to the 2D pack art.
+ */
+export function BurgerStack(props: Props) {
+  const { layers, stage, width, build = false, breathe = false, gapMs = 300, className = "", maxHeight } = props;
+  const keys = useMemo(() => (stage ? [stage, ...layers] : [...layers]), [stage, layers]);
+  const can3D = useCan3D(keys);
+  const live = !!can3D && build && width >= 140;
+  const px = Math.min(768, Math.round(width * Math.min(2, typeof window === "undefined" ? 2 : window.devicePixelRatio || 1)));
+  const shot = useShot(keys, "burger", px, !!can3D && !live);
+  const motionOk = useMotionOk();
+  const sound = useDemo((s) => s.prefs.sound);
+  const { pick } = useT();
+  const pack = usePack();
+  const label = layers.map((k) => (pack?.burger[k] ? pick(pack.burger[k]!.name) : "")).filter(Boolean).join(" · ");
+  const asLayers = useMemo<Layer[]>(() => layers.map((asset, i) => ({ id: i + 1, asset })), [layers]);
+
+  if (can3D === false) return <BurgerStack2D {...props} />;
+  const estAspect = shot?.aspect ?? 0.9;
+  let w = width;
+  if (maxHeight && w * estAspect > maxHeight) w = maxHeight / estAspect;
+  if (live) {
+    const h = Math.min(maxHeight ?? width * 1.4, width * 1.25);
+    return (
+      <div className={className} style={{ width, height: h }}>
+        <Burger3D
+          layers={asLayers}
+          stage={stage}
+          width={width * 0.82}
+          maxHeight={h}
+          gapMs={gapMs}
+          spin={breathe}
+          motion={motionOk}
+          sound={sound}
+          label={label}
+        />
+      </div>
+    );
+  }
+  return (
+    <div className={`relative ${className}`} style={{ width: w, height: w * estAspect }} role="img" aria-label={label}>
+      {shot && (
+        // eslint-disable-next-line @next/next/no-img-element -- a 3D render as a data URL
+        <img src={shot.url} alt="" draggable={false} className="byo-fade-in size-full select-none object-contain" />
+      )}
     </div>
   );
 }

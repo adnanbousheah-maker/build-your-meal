@@ -8,6 +8,10 @@ import { useMotionOk } from "@/lib/useMotionOk";
 import { playPop, playWhoosh } from "@/lib/sound";
 import { useDemo } from "@/store/demo";
 import { useT } from "@/i18n";
+import dynamic from "next/dynamic";
+import { useCan3D } from "@/components/burger3d/use3D";
+
+const Burger3D = dynamic(() => import("@/components/burger3d/Burger3D"), { ssr: false });
 
 interface Props {
   /** Layers bottom → top (stable ids drive the animations). */
@@ -50,7 +54,7 @@ function animationFor(category: string): string {
  * The live burger. Layers are placed by the pack manifest (base/stack_height),
  * moved with transforms only, drop in when added and fly out when removed.
  */
-export function Stage({ layers, stage, width, maxHeight, replayKey, animateFirst = true, onRemove, ghost, gapMs = 170, className = "" }: Props) {
+function Stage2D({ layers, stage, width, maxHeight, replayKey, animateFirst = true, onRemove, ghost, gapMs = 170, className = "" }: Props) {
   const pack = usePack();
   const overrides = useDemo((s) => s.assetOverrides);
   const sound = useDemo((s) => s.prefs.sound);
@@ -233,5 +237,45 @@ export function Stage({ layers, stage, width, maxHeight, replayKey, animateFirst
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * The live burger: real-time 3D when the device can, the 2D pack art
+ * otherwise (no WebGL, ?flat=1, or a restaurant's own uploaded photos).
+ */
+export function Stage(props: Props) {
+  const { layers, stage, ghost } = props;
+  const keys = [stage, ghost, ...layers.map((l) => l.asset)];
+  const can3D = useCan3D(keys);
+  const sound = useDemo((s) => s.prefs.sound);
+  const motionOk = useMotionOk();
+  const pack = usePack();
+  const { pick, t } = useT();
+  if (can3D === null) return <div className={props.className} style={{ height: props.maxHeight }} aria-hidden="true" />;
+  if (!can3D) return <Stage2D {...props} />;
+  const label =
+    layers
+      .map((l) => (pack?.burger[l.asset] ? pick(pack.burger[l.asset]!.name) : ""))
+      .filter(Boolean)
+      .join(" · ") || t("order.emptyStage");
+  return (
+    <Burger3D
+      layers={layers}
+      stage={stage}
+      width={props.width}
+      maxHeight={props.maxHeight}
+      replayKey={props.replayKey}
+      animateFirst={props.animateFirst}
+      onRemove={props.onRemove}
+      ghost={ghost}
+      gapMs={props.gapMs ?? 170}
+      motion={motionOk}
+      sound={sound}
+      onLand={sound ? playPop : undefined}
+      onLeave={sound ? playWhoosh : undefined}
+      label={label}
+      className={props.className}
+    />
   );
 }
