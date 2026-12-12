@@ -24,10 +24,13 @@ if (!chrome) {
 const browser = await puppeteer.launch({
   executablePath: chrome,
   headless: true,
+  protocolTimeout: 900000,
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"],
 });
 const page = await browser.newPage();
-await page.goto(`${base}/?thumbs3d&hq3d&nosw`, { waitUntil: "networkidle2", timeout: 120000 });
+// Not "networkidle": rendering on SwiftShader keeps the page busy for a minute
+// or more, so wait for the page itself, then for the images below.
+await page.goto(`${base}/?thumbs3d&hq3d&nosw`, { waitUntil: "domcontentloaded", timeout: 120000 });
 await page.waitForFunction("window.__thumbs3d", { timeout: 600000, polling: 500 });
 const thumbs = await page.evaluate("window.__thumbs3d");
 await browser.close();

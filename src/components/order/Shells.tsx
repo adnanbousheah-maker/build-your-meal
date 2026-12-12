@@ -64,22 +64,24 @@ export function BuilderShell() {
         <span className={`h-5 w-28 ${bar}`} />
         <span className={`h-11 w-24 ${bar}`} />
       </div>
+      {/* Same box, colours and board position as the builder's stage (Builder.tsx). */}
       <section
-        className="relative mx-4 shrink-0 overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_50%_40%,#fff,color-mix(in_oklab,var(--brand)_14%,var(--paper)))]"
-        style={{ height: "clamp(210px, 34dvh, 310px)" }}
+        className="relative mx-3 shrink-0 overflow-hidden rounded-[32px] bg-[radial-gradient(120%_85%_at_50%_30%,#fffdf8_0%,color-mix(in_oklab,var(--brand)_10%,#fff6ea)_55%,color-mix(in_oklab,var(--brand)_22%,#f4e3cc)_100%)] shadow-[inset_0_-30px_60px_-30px_rgb(120_60_20/0.18)]"
+        style={{ height: "clamp(260px, 44dvh, 420px)" }}
       >
-        <div className="absolute inset-x-0 bottom-6 flex justify-center">
-          <StaticStack width={220} />
+        <div className="absolute inset-x-[-10%] bottom-[-38%] h-[62%] rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_8%,#f7e7d1),transparent)]" />
+        <div className="absolute inset-x-0 bottom-0 flex justify-center">
+          <StaticStack width={210} />
         </div>
       </section>
-      <div className="flex gap-1.5 px-4 pt-3">
+      <div className="flex gap-1.5 overflow-hidden px-4 pt-3">
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className={`h-9 w-24 shrink-0 ${bar}`} />
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-2.5 px-4 pt-[74px]">
+      <div className="grid grid-cols-3 gap-2.5 px-4 pt-[66px]">
         {[0, 1, 2].map((i) => (
-          <span key={i} className="h-[104px] rounded-[20px] bg-white shadow-[0_3px_10px_rgb(42_26_18/0.06)]" />
+          <span key={i} className="h-[118px] rounded-[22px] bg-white shadow-[0_3px_10px_rgb(42_26_18/0.06)]" />
         ))}
       </div>
     </div>

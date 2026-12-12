@@ -32,6 +32,7 @@ import { funTitle } from "@/engine/titles";
 import { cleanCustomerText } from "@/engine/text";
 import type { Builder as BuilderT, BuilderStep, Ingredient } from "@/engine/types";
 import { Stage } from "@/components/builder/Stage";
+import { useBoot3D, useWant3D } from "@/components/burger3d/use3D";
 import { BackButton, IngredientArt, useToastOffset } from "./parts";
 import { useHeight } from "@/lib/hooks";
 import { CoachIntro, CoachTip, useSeen } from "./Coach";
@@ -201,18 +202,23 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
   const holdSeen = useSeen("tipHold");
   const nextSeen = useSeen("tipNext");
   const stackCount = s.layers.length;
+  // Only the 3D burger spins; the flat fallback must not teach a gesture it lacks.
+  const want3D = useWant3D([builder.stage_asset, ...s.layers.map((l) => l.asset)]);
+  const booted3D = useBoot3D();
+  const spins = !!want3D && booted3D;
+  // tipBun has no bubble: the empty-board hint already says it; the cards pulse.
   const tipId: string | null = introOpen || !settled
     ? null
     : stackCount === 0
       ? "tipBun"
-      : stackCount >= 2 && spinSeen === false
+      : stackCount >= 2 && spins && spinSeen === false
         ? "tipSpin"
         : stackCount >= 4 && holdSeen === false
           ? "tipHold"
           : stepIdx === 0 && stackCount >= 2 && nextSeen === false
             ? "tipNext"
             : null;
-  const tipText = tipId ? t(`coach.${tipId}` as "coach.tipBun") : "";
+  const tipText = tipId ? t(`coach.${tipId}` as "coach.tipSpin") : "";
 
   const tabsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -300,7 +306,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
           </div>
         )}
         <div className="pointer-events-none absolute inset-x-3 bottom-12 z-30 flex justify-center">
-          <CoachTip id={tipId} text={tipText} />
+          <CoachTip id={tipId === "tipBun" ? null : tipId} text={tipText} />
         </div>
       </section>
       <CoachIntro open={introOpen} onClose={() => setHelpOpen(false)} />
@@ -364,7 +370,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => pickIngredient(ing)}
-                    className={`relative flex h-[118px] flex-col items-center justify-center gap-0.5 rounded-[22px] border-[2.5px] px-1 text-center transition-[colors,transform] active:scale-[.95] ${
+                    className={`relative flex h-[118px] flex-col items-center rounded-[22px] border-[2.5px] px-1 text-center transition-[colors,transform] active:scale-[.95] ${
                       on ? "border-brand bg-brand-soft shadow-[0_6px_18px_-6px_color-mix(in_oklab,var(--brand)_45%,transparent)]" : "border-transparent bg-white shadow-[0_3px_10px_rgb(42_26_18/0.06)]"
                     } ${shake === ing.key ? "byo-shake" : ""} ${tipId === "tipBun" && !on ? "byo-pulse-ring" : ""}`}
                   >
@@ -373,9 +379,12 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
                         <Check size={13} strokeWidth={3} aria-hidden="true" />
                       </span>
                     )}
-                    <IngredientArt asset={ing.asset ?? ing.asset_top} className="h-[54px] w-[92px]" />
-                    <span className="line-clamp-1 text-sm font-bold">{pick(ing.name)}</span>
-                    <span className="text-xs text-muted">{ing.price > 0 ? money(ing.price, { sign: true }) : " "}</span>
+                    {/* Art pinned to the top so every card in a row lines up; a long name wraps to two lines. */}
+                    <IngredientArt asset={ing.asset ?? ing.asset_top} className="mt-2 h-[54px] w-[92px] shrink-0" />
+                    <span className="flex min-h-0 flex-1 flex-col items-center justify-center">
+                      <span className="line-clamp-2 text-sm font-bold leading-[1.15]">{pick(ing.name)}</span>
+                      <span className="text-xs text-muted">{ing.price > 0 ? money(ing.price, { sign: true }) : " "}</span>
+                    </span>
                   </button>
                 );
               })}

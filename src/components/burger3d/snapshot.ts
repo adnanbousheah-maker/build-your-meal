@@ -68,7 +68,6 @@ function stage(keys: string[], kind: ShotKind, px: number): Staged | null {
     y += b.thickness;
   }
   scene.add(group);
-  ground.children[0]!.scale.setScalar(kind === "ingredient" ? 0.8 : 1);
 
   const elev = THREE.MathUtils.degToRad(kind === "ingredient" ? 38 : 16);
   const az = THREE.MathUtils.degToRad(-18);
@@ -79,21 +78,60 @@ function stage(keys: string[], kind: ShotKind, px: number): Staged | null {
   cam.position.copy(center).addScaledVector(dir, 60);
   cam.lookAt(center);
   cam.updateMatrixWorld();
-
-  // Fit the projected bounding box.
   const inv = cam.matrixWorldInverse;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (let i = 0; i < 8; i++) {
-    const v = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(inv);
+  const v = new THREE.Vector3();
+  const add = () => {
+    v.applyMatrix4(inv);
     minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
     minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+  };
+
+  let half: number, cx: number, cy: number, aspect: number;
+  if (kind === "ingredient") {
+    // Fit the real outline (mesh vertices), not the box corners: on round
+    // things the corners stick out far past the shape. The soft ground shadow
+    // is sized to the footprint and framed whole, so it never ends in a hard
+    // edge. Framed to its own shape (most ingredients are wide and flat) to
+    // fill the wide option-card slots.
+    group.updateMatrixWorld(true);
+    group.traverse((o) => {
+      const pos = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry.getAttribute("position") : null;
+      if (!pos) return;
+      const step = Math.max(1, Math.floor(pos.count / 3000));
+      for (let i = 0; i < pos.count; i += step) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        add();
+      }
+    });
+    const size = box.getSize(new THREE.Vector3());
+    const halo = Math.max(size.x, size.z) * 0.62; // shadow radius, a little past the edge
+    ground.children[0]!.scale.setScalar((halo * 2) / 17); // the soft plane is 17 cm
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      v.set(center.x + Math.cos(a) * halo, 0, center.z + Math.sin(a) * halo);
+      add();
+    }
+    const w = (maxX - minX) * 1.04;
+    const h = (maxY - minY) * 1.04;
+    aspect = Math.min(1, Math.max(0.55, h / w));
+    half = Math.max(w, h / aspect) / 2;
+    cx = (minX + maxX) / 2;
+    cy = (minY + maxY) / 2;
+  } else {
+    ground.children[0]!.scale.setScalar(1);
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+      add();
+    }
+    const pad = 0.04;
+    const w = (maxX - minX) * (1 + pad * 2);
+    const h = (maxY - minY) * (1 + pad * 2) + 0.6;
+    aspect = Math.min(2.4, Math.max(0.35, h / w));
+    half = Math.max(w, h / aspect) / 2;
+    cx = (minX + maxX) / 2;
+    cy = (minY + maxY) / 2 - 0.3;
   }
-  const pad = kind === "ingredient" ? 0.06 : 0.04;
-  const w = (maxX - minX) * (1 + pad * 2);
-  const h = (maxY - minY) * (1 + pad * 2) + (kind === "burger" ? 0.6 : 0);
-  const half = Math.max(w, kind === "ingredient" ? h : 0) / 2;
-  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2 - (kind === "burger" ? 0.3 : 0);
-  const aspect = kind === "ingredient" ? 1 : Math.min(2.4, Math.max(0.35, h / w));
   cam.left = cx - half;
   cam.right = cx + half;
   cam.top = cy + half * aspect;

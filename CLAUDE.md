@@ -122,9 +122,12 @@ animations/animations.css   CSS motion library (byo-* classes)
 
 ## Teaching the customer (Coach)
 `Coach.tsx`: a 3-card intro the first time the builder opens, then one tip at
-a time (`tipBun`, `tipSpin`, `tipHold`, `tipNext`), each shown once and stored
-in `localStorage` under `byo:coach:*`. The `?` button in the builder header
-reopens the intro. Keep tips one line and only when they help right now.
+a time (`tipSpin`, `tipHold`, `tipNext`), each shown once and stored
+in `localStorage` under `byo:coach:*`. On an empty board the stage hint says
+what to do and the option cards pulse (`tipBun`, no bubble). `tipSpin` shows
+only when the 3D burger is on (the 2D fallback can't spin). The `?` button in
+the builder header reopens the intro. Keep tips one line and only when they
+help right now.
 
 ## Skills
 - `.claude/skills/burger-art-direction/` — how ingredients should look and move.

@@ -103,7 +103,7 @@ export function Overview() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {/* Orders by hour */}
         <Panel title={t("admin.byHour")} hint={t("admin.byHourHint")}>
           <div className="flex h-44 items-end gap-1.5" dir="ltr" role="img" aria-label={t("admin.byHour")}>
@@ -217,7 +217,7 @@ export function Overview() {
       </Panel>
 
       {/* Recent orders + best sellers */}
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title={t("admin.recentOrders")}>
           {stats.recent.length === 0 ? (
             <p className="text-muted">{t("admin.noOrders")}</p>
