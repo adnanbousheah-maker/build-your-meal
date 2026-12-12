@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { bootNow } from "./boot";
 import { canUse3D, why3D } from "./support";
+import { usePack } from "@/lib/packs";
 
 const noop = () => () => {};
 
@@ -13,6 +14,7 @@ const noop = () => () => {};
  * (a build-time tool, not for users).
  */
 export function Debug3D() {
+  const photo = usePack()?.style === "photo";
   const text = useSyncExternalStore(
     noop,
     () => (new URLSearchParams(window.location.search).has("debug3d") ? `3D: ${canUse3D() ? "on" : "off"} (${why3D})` : ""),
@@ -46,5 +48,9 @@ export function Debug3D() {
     });
   }, []);
   if (!text) return null;
-  return <div className="fixed bottom-2 start-2 z-[100] rounded bg-black px-2 py-1 font-mono text-xs text-white">{text}</div>;
+  return (
+    <div className="fixed bottom-2 start-2 z-[100] rounded bg-black px-2 py-1 font-mono text-xs text-white">
+      {photo ? "3D: off (photo pack)" : text}
+    </div>
+  );
 }

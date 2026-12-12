@@ -4,16 +4,18 @@
     "ar": "صور واقعية",
     "en": "Photo"
   },
-  "version": 1,
-  "license": "AI-generated for this project with Canva (Magic Media). Free to use in this app. Keys without a photo use the studio pack's original SVG.",
+  "version": 2,
+  "style": "photo",
+  "license": "AI-generated for this project with Google Gemini (Nano Banana) via Composio; mozzarella is the cheddar photo recoloured. Free to use in this app. Keys without a photo use the studio pack's original SVG.",
   "canvas_width": 400,
   "light": "top-left",
   "burger": {
     "bun_sesame_top": {
       "file": "burger/bun_sesame_top.webp",
-      "height": 176,
-      "base": 170,
-      "stack_height": 142,
+      "file_sm": "burger/sm/bun_sesame_top.webp",
+      "height": 182,
+      "base": 178,
+      "stack_height": 152,
       "name": {
         "ar": "خبز سمسم (فوق)",
         "en": "Sesame bun (top)"
@@ -21,10 +23,11 @@
       "category": "bun_top"
     },
     "bun_sesame_bottom": {
-      "file": "burger/bun_sesame_bottom.svg",
-      "height": 74,
-      "base": 68,
-      "stack_height": 56,
+      "file": "burger/bun_sesame_bottom.webp",
+      "file_sm": "burger/sm/bun_sesame_bottom.webp",
+      "height": 102,
+      "base": 95,
+      "stack_height": 81,
       "name": {
         "ar": "خبز سمسم (تحت)",
         "en": "Sesame bun (bottom)"
@@ -32,10 +35,11 @@
       "category": "bun_bottom"
     },
     "bun_brioche_top": {
-      "file": "burger/bun_brioche_top.svg",
-      "height": 152,
-      "base": 146,
-      "stack_height": 136,
+      "file": "burger/bun_brioche_top.webp",
+      "file_sm": "burger/sm/bun_brioche_top.webp",
+      "height": 189,
+      "base": 184,
+      "stack_height": 156,
       "name": {
         "ar": "بريوش (فوق)",
         "en": "Brioche (top)"
@@ -43,10 +47,11 @@
       "category": "bun_top"
     },
     "bun_brioche_bottom": {
-      "file": "burger/bun_brioche_bottom.svg",
-      "height": 74,
-      "base": 68,
-      "stack_height": 56,
+      "file": "burger/bun_brioche_bottom.webp",
+      "file_sm": "burger/sm/bun_brioche_bottom.webp",
+      "height": 124,
+      "base": 117,
+      "stack_height": 101,
       "name": {
         "ar": "بريوش (تحت)",
         "en": "Brioche (bottom)"
@@ -54,10 +59,11 @@
       "category": "bun_bottom"
     },
     "bun_black_top": {
-      "file": "burger/bun_black_top.svg",
-      "height": 152,
-      "base": 146,
-      "stack_height": 136,
+      "file": "burger/bun_black_top.webp",
+      "file_sm": "burger/sm/bun_black_top.webp",
+      "height": 151,
+      "base": 147,
+      "stack_height": 127,
       "name": {
         "ar": "خبز أسود (فوق)",
         "en": "Black bun (top)"
@@ -65,10 +71,11 @@
       "category": "bun_top"
     },
     "bun_black_bottom": {
-      "file": "burger/bun_black_bottom.svg",
-      "height": 74,
-      "base": 68,
-      "stack_height": 56,
+      "file": "burger/bun_black_bottom.webp",
+      "file_sm": "burger/sm/bun_black_bottom.webp",
+      "height": 102,
+      "base": 97,
+      "stack_height": 83,
       "name": {
         "ar": "خبز أسود (تحت)",
         "en": "Black bun (bottom)"
@@ -77,9 +84,10 @@
     },
     "patty_beef": {
       "file": "burger/patty_beef.webp",
-      "height": 100,
-      "base": 94,
-      "stack_height": 70,
+      "file_sm": "burger/sm/patty_beef.webp",
+      "height": 142,
+      "base": 134,
+      "stack_height": 104,
       "name": {
         "ar": "لحمة بقر",
         "en": "Beef patty"
@@ -88,9 +96,10 @@
     },
     "patty_chicken_crispy": {
       "file": "burger/patty_chicken_crispy.webp",
-      "height": 108,
-      "base": 102,
-      "stack_height": 72,
+      "file_sm": "burger/sm/patty_chicken_crispy.webp",
+      "height": 137,
+      "base": 127,
+      "stack_height": 95,
       "name": {
         "ar": "دجاج كرسبي",
         "en": "Crispy chicken"
@@ -98,10 +107,11 @@
       "category": "protein"
     },
     "patty_veggie": {
-      "file": "burger/patty_veggie.svg",
-      "height": 68,
-      "base": 58,
-      "stack_height": 46,
+      "file": "burger/patty_veggie.webp",
+      "file_sm": "burger/sm/patty_veggie.webp",
+      "height": 118,
+      "base": 111,
+      "stack_height": 88,
       "name": {
         "ar": "نباتي",
         "en": "Veggie patty"
@@ -109,10 +119,11 @@
       "category": "protein"
     },
     "cheese_cheddar": {
-      "file": "burger/cheese_cheddar.svg",
-      "height": 62,
-      "base": 22,
-      "stack_height": 10,
+      "file": "burger/cheese_cheddar.webp",
+      "file_sm": "burger/sm/cheese_cheddar.webp",
+      "height": 152,
+      "base": 84,
+      "stack_height": 29,
       "name": {
         "ar": "شيدر",
         "en": "Cheddar"
@@ -120,10 +131,11 @@
       "category": "cheese"
     },
     "cheese_swiss": {
-      "file": "burger/cheese_swiss.svg",
-      "height": 62,
-      "base": 22,
-      "stack_height": 10,
+      "file": "burger/cheese_swiss.webp",
+      "file_sm": "burger/sm/cheese_swiss.webp",
+      "height": 145,
+      "base": 70,
+      "stack_height": 25,
       "name": {
         "ar": "سويسري",
         "en": "Swiss"
@@ -131,10 +143,11 @@
       "category": "cheese"
     },
     "cheese_mozzarella": {
-      "file": "burger/cheese_mozzarella.svg",
-      "height": 62,
-      "base": 22,
-      "stack_height": 10,
+      "file": "burger/cheese_mozzarella.webp",
+      "file_sm": "burger/sm/cheese_mozzarella.webp",
+      "height": 149,
+      "base": 82,
+      "stack_height": 28,
       "name": {
         "ar": "موزاريلا",
         "en": "Mozzarella"
@@ -142,10 +155,11 @@
       "category": "cheese"
     },
     "cheese_halloumi": {
-      "file": "burger/cheese_halloumi.svg",
-      "height": 44,
-      "base": 36,
-      "stack_height": 24,
+      "file": "burger/cheese_halloumi.webp",
+      "file_sm": "burger/sm/cheese_halloumi.webp",
+      "height": 72,
+      "base": 67,
+      "stack_height": 25,
       "name": {
         "ar": "حلوم مشوي",
         "en": "Grilled halloumi"
@@ -153,10 +167,11 @@
       "category": "cheese"
     },
     "lettuce": {
-      "file": "burger/lettuce.svg",
-      "height": 56,
-      "base": 38,
-      "stack_height": 16,
+      "file": "burger/lettuce.webp",
+      "file_sm": "burger/sm/lettuce.webp",
+      "height": 132,
+      "base": 88,
+      "stack_height": 34,
       "name": {
         "ar": "خس",
         "en": "Lettuce"
@@ -164,10 +179,11 @@
       "category": "veg"
     },
     "tomato": {
-      "file": "burger/tomato.svg",
-      "height": 40,
-      "base": 32,
-      "stack_height": 20,
+      "file": "burger/tomato.webp",
+      "file_sm": "burger/sm/tomato.webp",
+      "height": 110,
+      "base": 96,
+      "stack_height": 42,
       "name": {
         "ar": "بندورة",
         "en": "Tomato"
@@ -175,10 +191,11 @@
       "category": "veg"
     },
     "onion": {
-      "file": "burger/onion.svg",
-      "height": 28,
-      "base": 20,
-      "stack_height": 8,
+      "file": "burger/onion.webp",
+      "file_sm": "burger/sm/onion.webp",
+      "height": 50,
+      "base": 44,
+      "stack_height": 19,
       "name": {
         "ar": "بصل",
         "en": "Onion"
@@ -186,10 +203,11 @@
       "category": "veg"
     },
     "pickles": {
-      "file": "burger/pickles.svg",
-      "height": 26,
-      "base": 20,
-      "stack_height": 8,
+      "file": "burger/pickles.webp",
+      "file_sm": "burger/sm/pickles.webp",
+      "height": 58,
+      "base": 50,
+      "stack_height": 20,
       "name": {
         "ar": "مخلل",
         "en": "Pickles"
@@ -197,10 +215,11 @@
       "category": "veg"
     },
     "jalapeno": {
-      "file": "burger/jalapeno.svg",
-      "height": 28,
-      "base": 20,
-      "stack_height": 8,
+      "file": "burger/jalapeno.webp",
+      "file_sm": "burger/sm/jalapeno.webp",
+      "height": 54,
+      "base": 50,
+      "stack_height": 24,
       "name": {
         "ar": "هالبينو",
         "en": "Jalapeño"
@@ -208,10 +227,11 @@
       "category": "veg"
     },
     "mushroom": {
-      "file": "burger/mushroom.svg",
-      "height": 38,
-      "base": 30,
-      "stack_height": 20,
+      "file": "burger/mushroom.webp",
+      "file_sm": "burger/sm/mushroom.webp",
+      "height": 75,
+      "base": 68,
+      "stack_height": 33,
       "name": {
         "ar": "فطر",
         "en": "Mushroom"
@@ -219,10 +239,11 @@
       "category": "veg"
     },
     "sauce_ketchup": {
-      "file": "burger/sauce_ketchup.svg",
-      "height": 36,
-      "base": 14,
-      "stack_height": 5,
+      "file": "burger/sauce_ketchup.webp",
+      "file_sm": "burger/sm/sauce_ketchup.webp",
+      "height": 109,
+      "base": 55,
+      "stack_height": 14,
       "name": {
         "ar": "كاتشب",
         "en": "Ketchup"
@@ -230,10 +251,11 @@
       "category": "sauce"
     },
     "sauce_mayo": {
-      "file": "burger/sauce_mayo.svg",
-      "height": 36,
-      "base": 14,
-      "stack_height": 5,
+      "file": "burger/sauce_mayo.webp",
+      "file_sm": "burger/sm/sauce_mayo.webp",
+      "height": 120,
+      "base": 64,
+      "stack_height": 16,
       "name": {
         "ar": "مايونيز",
         "en": "Mayonnaise"
@@ -241,10 +263,11 @@
       "category": "sauce"
     },
     "sauce_garlic": {
-      "file": "burger/sauce_garlic.svg",
-      "height": 36,
-      "base": 14,
-      "stack_height": 5,
+      "file": "burger/sauce_garlic.webp",
+      "file_sm": "burger/sm/sauce_garlic.webp",
+      "height": 109,
+      "base": 59,
+      "stack_height": 14,
       "name": {
         "ar": "صوص الثوم",
         "en": "Garlic sauce"
@@ -252,10 +275,11 @@
       "category": "sauce"
     },
     "sauce_bbq": {
-      "file": "burger/sauce_bbq.svg",
-      "height": 36,
-      "base": 14,
-      "stack_height": 5,
+      "file": "burger/sauce_bbq.webp",
+      "file_sm": "burger/sm/sauce_bbq.webp",
+      "height": 99,
+      "base": 42,
+      "stack_height": 10,
       "name": {
         "ar": "باربكيو",
         "en": "BBQ"
@@ -263,10 +287,11 @@
       "category": "sauce"
     },
     "sauce_spicy": {
-      "file": "burger/sauce_spicy.svg",
-      "height": 36,
-      "base": 14,
-      "stack_height": 5,
+      "file": "burger/sauce_spicy.webp",
+      "file_sm": "burger/sm/sauce_spicy.webp",
+      "height": 119,
+      "base": 65,
+      "stack_height": 18,
       "name": {
         "ar": "سبايسي",
         "en": "Spicy"
@@ -274,10 +299,11 @@
       "category": "sauce"
     },
     "sauce_mustard": {
-      "file": "burger/sauce_mustard.svg",
-      "height": 36,
-      "base": 14,
-      "stack_height": 5,
+      "file": "burger/sauce_mustard.webp",
+      "file_sm": "burger/sm/sauce_mustard.webp",
+      "height": 123,
+      "base": 88,
+      "stack_height": 23,
       "name": {
         "ar": "خردل",
         "en": "Mustard"
@@ -285,10 +311,11 @@
       "category": "sauce"
     },
     "sauce_house": {
-      "file": "burger/sauce_house.svg",
-      "height": 36,
-      "base": 14,
-      "stack_height": 5,
+      "file": "burger/sauce_house.webp",
+      "file_sm": "burger/sm/sauce_house.webp",
+      "height": 117,
+      "base": 50,
+      "stack_height": 14,
       "name": {
         "ar": "صوص المطعم",
         "en": "House sauce"
@@ -296,10 +323,11 @@
       "category": "sauce"
     },
     "beef_bacon": {
-      "file": "burger/beef_bacon.svg",
-      "height": 36,
-      "base": 30,
-      "stack_height": 20,
+      "file": "burger/beef_bacon.webp",
+      "file_sm": "burger/sm/beef_bacon.webp",
+      "height": 70,
+      "base": 60,
+      "stack_height": 28,
       "name": {
         "ar": "بيكون بقري",
         "en": "Beef bacon"
@@ -307,10 +335,11 @@
       "category": "extra"
     },
     "egg": {
-      "file": "burger/egg.svg",
-      "height": 50,
-      "base": 40,
-      "stack_height": 22,
+      "file": "burger/egg.webp",
+      "file_sm": "burger/sm/egg.webp",
+      "height": 85,
+      "base": 75,
+      "stack_height": 26,
       "name": {
         "ar": "بيضة مقلية",
         "en": "Fried egg"
@@ -318,10 +347,11 @@
       "category": "extra"
     },
     "onion_rings_fried": {
-      "file": "burger/onion_rings_fried.svg",
-      "height": 48,
-      "base": 38,
-      "stack_height": 26,
+      "file": "burger/onion_rings_fried.webp",
+      "file_sm": "burger/sm/onion_rings_fried.webp",
+      "height": 131,
+      "base": 112,
+      "stack_height": 52,
       "name": {
         "ar": "حلقات بصل مقلية",
         "en": "Fried onion rings"
@@ -329,10 +359,11 @@
       "category": "extra"
     },
     "avocado": {
-      "file": "burger/avocado.svg",
-      "height": 28,
-      "base": 22,
-      "stack_height": 12,
+      "file": "burger/avocado.webp",
+      "file_sm": "burger/sm/avocado.webp",
+      "height": 60,
+      "base": 53,
+      "stack_height": 26,
       "name": {
         "ar": "أفوكادو",
         "en": "Avocado"
@@ -340,10 +371,11 @@
       "category": "extra"
     },
     "board": {
-      "file": "burger/board.svg",
-      "height": 46,
-      "base": 38,
-      "stack_height": 24,
+      "file": "burger/board.webp",
+      "file_sm": "burger/sm/board.webp",
+      "height": 54,
+      "base": 43,
+      "stack_height": 30,
       "name": {
         "ar": "لوح التقديم",
         "en": "Serving board"

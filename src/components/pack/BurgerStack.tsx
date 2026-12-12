@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { resolveBurgerAsset, type ResolvedLayer } from "@/engine/pack";
 import { stackGeometry } from "@/engine/stack";
 import { usePack } from "@/lib/packs";
+import { composedShot } from "@/lib/photoShots";
 import { useMotionOk } from "@/lib/useMotionOk";
 import { useDemo } from "@/store/demo";
 import { useT } from "@/i18n";
@@ -71,6 +72,11 @@ function BurgerStack2D({ layers, stage, width: wanted, build = false, breathe = 
     Promise.all(
       resolved.map((l) => {
         const img = new Image();
+        // Same candidate as the <img> below, so nothing downloads twice.
+        if (l.srcSet) {
+          img.sizes = `${Math.round(width)}px`;
+          img.srcset = l.srcSet;
+        }
         img.src = l.url;
         return img.decode().catch(() => undefined);
       }),
@@ -88,10 +94,12 @@ function BurgerStack2D({ layers, stage, width: wanted, build = false, breathe = 
       alive = false;
       clearTimeout(timer);
     };
-  }, [animate, resolved, gapMs]);
+  }, [animate, resolved, gapMs, width]);
 
   const count = animate ? shown : resolved.length;
   const done = count >= resolved.length;
+  // A still seed preset: one pre-composed photo instead of every layer.
+  const composed = animate ? null : composedShot(pack, resolved.map((l) => l.key), overrides);
 
   return (
     <div
@@ -101,13 +109,27 @@ function BurgerStack2D({ layers, stage, width: wanted, build = false, breathe = 
       aria-label={resolved.map((l) => pick(l.name)).join(" · ")}
     >
       <div className={`absolute inset-0 ${breathe && done && motionOk ? "byo-breathe" : ""}`}>
-        {resolved.slice(0, count).map((l, i) => {
+        {composed && (
+          // eslint-disable-next-line @next/next/no-img-element -- pre-composed pack photo
+          <img
+            src={composed.src}
+            srcSet={composed.srcSet}
+            sizes={`${Math.round(width)}px`}
+            alt=""
+            draggable={false}
+            decoding="async"
+            className="size-full"
+          />
+        )}
+        {!composed && resolved.slice(0, count).map((l, i) => {
           const p = geo.placements[i];
           return (
             // eslint-disable-next-line @next/next/no-img-element -- pack art (SVG/PNG/WebP or data URL)
             <img
               key={`${l.key}-${i}`}
               src={l.url}
+              srcSet={l.srcSet}
+              sizes={l.srcSet ? `${Math.round(width)}px` : undefined}
               alt=""
               draggable={false}
               decoding="async"
@@ -137,7 +159,7 @@ export function BurgerStack(props: Props) {
   const { layers, stage, width, build = false, breathe = false, gapMs = 300, className = "", maxHeight } = props;
   const keys = useMemo(() => (stage ? [stage, ...layers] : [...layers]), [stage, layers]);
   const want3D = useWant3D(keys);
-  const booted = useBoot3D();
+  const booted = useBoot3D(!!want3D);
   const on3D = !!want3D && booted;
   const liveSize = build && width >= 140;
   const live = on3D && liveSize;

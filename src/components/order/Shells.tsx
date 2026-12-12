@@ -9,6 +9,7 @@ import { buildCatalog, stackBuilder } from "@/engine/catalog";
 import { defaultBurger, stackGeometry } from "@/engine/stack";
 import { resolveBurgerAsset, type ResolvedLayer } from "@/engine/pack";
 import { DEFAULT_PACK } from "@/lib/packs";
+import { composedShot } from "@/lib/photoShots";
 
 type Shell = { layers: ResolvedLayer[]; canvas: number };
 
@@ -36,6 +37,13 @@ export function StaticStack({ width, which = "default", maxHeight }: { width: nu
   const units = geo.maxTop - geo.minBottom;
   const w = maxHeight && units * (width / SHELL.canvas) > maxHeight ? (maxHeight / units) * SHELL.canvas : width;
   const s = w / SHELL.canvas;
+  const composed = composedShot(DEFAULT_PACK, SHELL.layers.map((l) => l.key), {});
+  if (composed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- pre-composed pack photo
+      <img src={composed.src} srcSet={composed.srcSet} sizes={`${Math.round(w)}px`} alt="" fetchPriority="high" style={{ width: w, height: units * s }} aria-hidden="true" />
+    );
+  }
   return (
     <div className="relative" style={{ width: w, height: units * s }} aria-hidden="true">
       {SHELL.layers.map((l, i) => (
@@ -43,6 +51,8 @@ export function StaticStack({ width, which = "default", maxHeight }: { width: nu
         <img
           key={`${l.key}-${i}`}
           src={l.url}
+          srcSet={l.srcSet}
+          sizes={l.srcSet ? `${Math.round(w)}px` : undefined}
           alt=""
           fetchPriority={i === SHELL.layers.length - 1 ? "high" : undefined}
           className="absolute start-0"

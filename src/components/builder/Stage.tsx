@@ -191,6 +191,8 @@ function Stage2D({ layers, stage, width, maxHeight, replayKey, animateFirst = tr
         {/* eslint-disable-next-line @next/next/no-img-element -- pack art (SVG/WebP/data URL) */}
         <img
           src={p.meta.url}
+          srcSet={p.meta.srcSet}
+          sizes={p.meta.srcSet ? `${Math.round(width)}px` : undefined}
           alt=""
           draggable={false}
           decoding="async"
@@ -249,7 +251,7 @@ export function Stage(props: Props) {
   const { layers, stage, ghost } = props;
   const keys = [stage, ghost, ...layers.map((l) => l.asset)];
   const want3D = useWant3D(keys);
-  const booted = useBoot3D();
+  const booted = useBoot3D(!!want3D);
   const on3D = !!want3D && booted;
   const [ready, setReady] = useState(false);
   // 3D that arrives after the 2D stack was already showing doesn't replay the build.

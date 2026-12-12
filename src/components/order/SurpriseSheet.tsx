@@ -58,6 +58,10 @@ export function SurpriseSheet({ open, onClose }: { open: boolean; onClose: () =>
   const [spinning, setSpinning] = useState(false);
   const [spins, setSpins] = useState(0);
   const ticker = useRef<ReturnType<typeof setInterval> | null>(null);
+  // The sheet stays mounted while closed: draw the reels (and fetch their
+  // pictures) only once it has been opened.
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
 
   const result = useMemo(() => (cat ? surpriseBurger(cat, seed) : null), [cat, seed]);
   const reels = useMemo(
@@ -125,7 +129,7 @@ export function SurpriseSheet({ open, onClose }: { open: boolean; onClose: () =>
       <p className="text-sm text-muted">{t("order.surpriseHint")}</p>
       <div className="mt-4 rounded-[26px] bg-ink p-3 shadow-inner">
         <div className="grid grid-cols-3 gap-2">
-          {reels.map((reel, r) => (
+          {opened && reels.map((reel, r) => (
             <div key={reel.label} className="flex flex-col items-center gap-1.5">
               <span className="text-[11px] font-bold text-gold">{t(reel.label)}</span>
               <div className="relative w-full overflow-hidden rounded-2xl bg-paper" style={{ height: ITEM_H }}>

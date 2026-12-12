@@ -18,9 +18,10 @@ export const STORE_NAME = "byo-demo";
 /**
  * Bump when the seed changes in a way old saved data should not survive
  * (v2: burger only, selection limits, the "studio" image pack;
- *  v3: new burgers start empty — step defaults are removed, nothing else changes).
+ *  v3: new burgers start empty — step defaults are removed, nothing else changes;
+ *  v4: real photos — saves still on the drawn "studio" pack move to "photo").
  */
-export const STORE_VERSION = 3;
+export const STORE_VERSION = 4;
 export const EXPORT_FORMAT = "build-your-meal-demo";
 
 export interface Prefs {
@@ -73,6 +74,28 @@ function initialData(locale?: Locale): DemoData {
     prefs: { locale: locale ?? data.restaurant.default_locale, fastMode: false, sound: true },
     assetOverrides: {},
   };
+}
+
+/** Bring a save from an older STORE_VERSION up to date (exported for tests). */
+export function migrateDemo(persisted: unknown, version: number): Partial<DemoData> {
+  const p = (persisted ?? {}) as Partial<DemoData>;
+  if (version < 2) return { prefs: p.prefs };
+  let data = p.data;
+  if (version < 3 && data?.builders) {
+    const builders = data.builders.map((b) => ({
+      ...b,
+      steps: b.steps.map((st) => {
+        const copy = { ...st };
+        delete copy.default;
+        return copy;
+      }),
+    }));
+    data = { ...data, builders };
+  }
+  if (version < 4 && data?.restaurant?.asset_pack === "studio") {
+    data = { ...data, restaurant: { ...data.restaurant, asset_pack: "photo" } };
+  }
+  return data ? { ...p, data } : p;
 }
 
 export const useDemo = create<DemoState>()(
@@ -148,22 +171,7 @@ export const useDemo = create<DemoState>()(
       skipHydration: true,
       partialize: (s): DemoData => ({ data: s.data, prefs: s.prefs, assetOverrides: s.assetOverrides }),
       // Older saves keep the visitor's preferences but restart from the new seed.
-      migrate: (persisted, version) => {
-        const p = (persisted ?? {}) as Partial<DemoData>;
-        if (version < 2) return { prefs: p.prefs };
-        if (version < 3 && p.data?.builders) {
-          const builders = p.data.builders.map((b) => ({
-            ...b,
-            steps: b.steps.map((st) => {
-              const copy = { ...st };
-              delete copy.default;
-              return copy;
-            }),
-          }));
-          return { ...p, data: { ...p.data, builders } };
-        }
-        return p;
-      },
+      migrate: migrateDemo,
       // If stored data no longer matches the schema, start again from the seed.
       merge: (persisted, current) => {
         const p = persisted as Partial<DemoData> | undefined;

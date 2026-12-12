@@ -3,9 +3,11 @@
 Input: raw photos (one ingredient per image, side view, flat background) in a
 folder (the committed sources are in tools/photo_src/),
 named <asset_key>.png or .jpg. Output: assets/packs/photo with transparent
-WebP layers (800 px wide = 2x canvas_width 400) and a manifest that follows the
-pack contract (assets/README.md): height, base and stack_height measured from
-the cut-out itself.
+WebP layers (800 px wide = 2x canvas_width 400, plus a 400 px copy in
+burger/sm/ for small pictures) and a manifest that follows the pack contract
+(assets/README.md): height, base and stack_height measured from the cut-out
+itself. The manifest says "style": "photo", so the app shows these photos
+everywhere instead of the 3D models.
 
 Any key without a photo falls back to the studio pack's SVG (copied as is,
 same geometry), so the pack is always complete.
@@ -30,6 +32,9 @@ SCALE = PX / 400  # px per canvas unit
 WIDTH = {"bun_top": 0.98, "bun_bottom": 0.98, "protein": 0.94, "cheese": 0.96, "veg": 0.92,
          "sauce": 0.92, "extra": 0.92, "stage": 1.0}
 WIDTH_KEY = {"lettuce": 0.98}
+# How much of a layer's visible body the next layer sits on (the rest is covered by
+# the layer above). Thin, soft layers (sauce, cheese, leaves) nestle in; a patty doesn't.
+STACK = {"protein": 0.84, "cheese": 0.4, "veg": 0.58, "sauce": 0.3, "extra": 0.6}
 
 
 def key_background(img: Image.Image, tol: float) -> np.ndarray:
@@ -177,20 +182,22 @@ def geometry(canvas: Image.Image, category: str):
     elif category == "bun_bottom":
         base, stack = bottom, round(thick * 0.9)
     else:
-        base, stack = bottom, max(8, round(thick * 0.8))
+        base, stack = bottom, max(8, round(thick * STACK.get(category, 0.7)))
     u = lambda px: round(px / SCALE)  # noqa: E731
     return {"height": u(h), "base": min(u(base), u(h)), "stack_height": min(u(stack), u(base))}
 
 
 def main():
     studio = json.load(open(f"{STUDIO}/manifest.json", encoding="utf-8"))
-    os.makedirs(f"{OUT}/burger", exist_ok=True)
+    os.makedirs(f"{OUT}/burger/sm", exist_ok=True)
     tol_dark = {"cheese_mozzarella", "cheese_swiss", "sauce_mayo", "sauce_garlic", "onion", "egg", "cheese_halloumi"}
     manifest = {
         "pack_id": "photo",
         "name": {"ar": "صور واقعية", "en": "Photo"},
-        "version": 1,
-        "license": "AI-generated for this project with Canva (Magic Media). Free to use in this app. "
+        "version": 2,
+        "style": "photo",
+        "license": "AI-generated for this project with Google Gemini (Nano Banana) via Composio; "
+        "mozzarella is the cheddar photo recoloured. Free to use in this app. "
         "Keys without a photo use the studio pack's original SVG.",
         "canvas_width": 400,
         "light": "top-left",
@@ -205,7 +212,11 @@ def main():
             tol = 26 if key in tol_dark else 30
             canvas = process(key, raw, meta["category"], tol)
             canvas.save(f"{OUT}/burger/{key}.webp", "WEBP", quality=82, method=6)
-            entry = {"file": f"burger/{key}.webp", **geometry(canvas, meta["category"]), **entry}
+            # Half-size copy for small pictures (cards, menu, thumbnails): exactly 1/2.
+            small = canvas.resize((PX // 2, canvas.height // 2), Image.LANCZOS)
+            small.save(f"{OUT}/burger/sm/{key}.webp", "WEBP", quality=80, method=6)
+            entry = {"file": f"burger/{key}.webp", "file_sm": f"burger/sm/{key}.webp",
+                     **geometry(canvas, meta["category"]), **entry}
             photos.append(key)
         else:
             src = f"{STUDIO}/{meta['file']}"

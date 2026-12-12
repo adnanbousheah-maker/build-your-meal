@@ -5,8 +5,8 @@ watches it come together in real-time 3D. Staff train on the same builder.
 It is a static Next.js export with no backend: every bit of data lives in the
 browser (IndexedDB), so the demo works from one link, offline, with no login.
 
-**Current focus:** the building experience itself (3D burger, animation,
-teaching the customer how to build) and overall polish. The kitchen screen
+**Current focus:** the building experience itself (realistic photo burger,
+animation, teaching the customer how to build) and overall polish. The kitchen screen
 and order sync stay as they are for now; don't spend effort there unless asked.
 
 ## Commands
@@ -48,12 +48,33 @@ src/components/pack/BurgerStack.tsx burger pictures: live 3D hero or cached 3D r
 src/components/order/       customer flow; Builder.tsx is the main screen,
                             Coach.tsx teaches the customer (intro + tips)
 src/components/train/       staff training (learn, practice, rush)
-assets/packs/<id>/          2D art packs + manifest (fallback and admin photo overrides)
+assets/packs/<id>/          image packs + manifest: photo (the default, real photos),
+                            studio (drawn, matches the 3D models), flat-warm
+tools/                      photo pack pipeline (process_photo_pack.py, compose_photo_presets.py,
+                            raw photos in tools/photo_src/)
 data/seed/demo-restaurant.json     the demo menu, builder steps, upsells, recipes
 animations/animations.css   CSS motion library (byo-* classes)
 ```
 
-## The 3D burger (`src/components/burger3d/`)
+## Photos first (the "photo" pack)
+- The seed uses the `photo` pack: AI-generated realistic photos, one straight
+  side view per ingredient (`tools/photo_src/`, licence in its manifest).
+  Its manifest says `"style": "photo"`, so `useWant3D` is false everywhere:
+  the stage, cards, menu and cart all draw the photo layers (`Stage2D`,
+  `BurgerStack2D`, `IngredientArt`) and three.js is never fetched
+  (`useBoot3D(enabled)`). Picking the `studio` pack in the dashboard brings 3D back.
+- To change a photo: replace `tools/photo_src/<key>.jpg` (flat white or grey
+  background, same camera and light as the others), then run
+  `python3 tools/process_photo_pack.py tools/photo_src` and
+  `python3 tools/compose_photo_presets.py`, and check the stacks.
+- Every photo layer has a 400 px copy (`file_sm`), picked through `srcSet` +
+  `sizes` for small pictures. Seed presets are pre-composed into one image
+  each (`photo-shots.json`, `composedShot()` in `src/lib/photoShots.ts`), so
+  the menu loads 1 picture per burger, not ~10. Keep both in step after
+  changing a photo or a seed preset (unit tests check it).
+- Saves from before v4 that were on `studio` move to `photo` (`migrateDemo`).
+
+## The 3D burger (`src/components/burger3d/`, drawn packs only)
 - `ingredients.ts`: every ingredient is **modelled in code** (lathe/polar-grid
   geometry, noise, vertex colours, canvas textures). Units are centimetres,
   y up, each layer sits on y=0 and declares its `thickness` and `entry`
@@ -123,7 +144,9 @@ animations/animations.css   CSS motion library (byo-* classes)
 ## Teaching the customer (Coach)
 `Coach.tsx`: a 3-card intro the first time the builder opens, then one tip at
 a time (`tipSpin`, `tipHold`, `tipNext`), each shown once and stored
-in `localStorage` under `byo:coach:*`. On an empty board the stage hint says
+in `localStorage` under `byo:coach:*`. Tips show as a banner across the top
+of the stage, never over the burger. When the burger can't spin (photo pack,
+2D) the intro's second card teaches press-and-hold instead (`t2Flat`). On an empty board the stage hint says
 what to do and the option cards pulse (`tipBun`, no bubble). `tipSpin` shows
 only when the 3D burger is on (the 2D fallback can't spin). The `?` button in
 the builder header reopens the intro. Keep tips one line and only when they

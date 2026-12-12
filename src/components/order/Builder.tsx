@@ -204,7 +204,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
   const stackCount = s.layers.length;
   // Only the 3D burger spins; the flat fallback must not teach a gesture it lacks.
   const want3D = useWant3D([builder.stage_asset, ...s.layers.map((l) => l.asset)]);
-  const booted3D = useBoot3D();
+  const booted3D = useBoot3D(!!want3D);
   const spins = !!want3D && booted3D;
   // tipBun has no bubble: the empty-board hint already says it; the cards pulse.
   const tipId: string | null = introOpen || !settled
@@ -306,11 +306,13 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
             {t("order.cmLayers", { cm: num(height.cm), n: num(s.layers.length) })}
           </div>
         )}
-        <div className="pointer-events-none absolute inset-x-3 bottom-12 z-30 flex justify-center">
-          <CoachTip id={bubbleId} text={tipText} />
+        {/* Tips sit across the top (over the title pill), never over the burger. */}
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-30">
+          <CoachTip id={bubbleId} text={tipText} className="w-full justify-between" />
         </div>
       </section>
-      <CoachIntro open={introOpen} onClose={() => setHelpOpen(false)} />
+      {/* Teach dragging only where the burger can spin (3D wanted, even if not started yet). */}
+      <CoachIntro open={introOpen} onClose={() => setHelpOpen(false)} spins={want3D !== false} />
 
       {/* Step tabs */}
       <nav ref={tabsRef} className="no-scrollbar flex shrink-0 snap-x gap-1.5 overflow-x-auto scroll-px-4 px-4 pt-3" aria-label={t("order.stepOf", { n: stepIdx + 1, total: steps.length })}>

@@ -1,0 +1,13 @@
+{
+  "pack": "photo",
+  "widths": [
+    240,
+    480
+  ],
+  "shots": {
+    "bun_sesame_bottom|sauce_garlic|lettuce|patty_beef|cheese_cheddar|tomato|onion|pickles|sauce_ketchup|bun_sesame_top": "presets/classic",
+    "bun_brioche_bottom|sauce_house|patty_beef|cheese_cheddar|patty_beef|cheese_swiss|beef_bacon|onion_rings_fried|egg|bun_brioche_top": "presets/monster",
+    "bun_black_bottom|sauce_spicy|lettuce|patty_chicken_crispy|cheese_halloumi|jalapeno|avocado|mushroom|bun_black_top": "presets/black_halloumi",
+    "board|bun_sesame_bottom|sauce_garlic|lettuce|patty_beef|cheese_cheddar|tomato|onion|pickles|sauce_ketchup|bun_sesame_top": "presets/classic-board"
+  }
+}

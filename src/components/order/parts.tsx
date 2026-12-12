@@ -6,7 +6,7 @@ import { ChevronRight, ShoppingBag } from "lucide-react";
 import { useT } from "@/i18n";
 import { useDemo } from "@/store/demo";
 import { cartCount, useCart } from "@/store/cart";
-import { assetUrl } from "@/engine/pack";
+import { assetSrcSet, assetUrl } from "@/engine/pack";
 import { useWant3D } from "@/components/burger3d/use3D";
 import { thumbUrl } from "@/components/burger3d/keys";
 import { usePack } from "@/lib/packs";
@@ -110,6 +110,7 @@ export function IngredientArt({ asset, className = "", alt = "" }: { asset: stri
   const want3D = useWant3D([asset]);
   const [broken, setBroken] = useState(false);
   const url = pack && asset ? assetUrl(pack, asset, overrides) : null;
+  const srcSet = pack && asset ? assetSrcSet(pack, asset, overrides) : undefined;
   if (want3D && asset && !broken) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- pre-rendered 3D art
@@ -125,8 +126,19 @@ export function IngredientArt({ asset, className = "", alt = "" }: { asset: stri
     );
   }
   if (!url || want3D === null) return <span className={className} aria-hidden="true" />;
-  // eslint-disable-next-line @next/next/no-img-element -- pack art
-  return <img src={url} alt={alt} draggable={false} decoding="async" className={`object-contain ${className}`} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- pack art
+    <img
+      src={url}
+      srcSet={srcSet}
+      sizes={srcSet ? "120px" : undefined}
+      alt={alt}
+      draggable={false}
+      decoding="async"
+      loading="lazy"
+      className={`object-contain ${className}`}
+    />
+  );
 }
 
 /** A number that ticks when it changes (money, counts). */

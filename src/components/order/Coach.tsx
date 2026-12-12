@@ -53,20 +53,24 @@ export function useSeen(id: string): boolean | null {
   return useSyncExternalStore(subscribe, () => seen(id), () => null);
 }
 
-const CARDS: { icon: typeof Hand; t: MessageKey; b: MessageKey }[] = [
+type Card = { icon: typeof Hand; t: MessageKey; b: MessageKey };
+const CARDS: Card[] = [
   { icon: Layers3, t: "coach.t1", b: "coach.b1" },
   { icon: Hand, t: "coach.t2", b: "coach.b2" },
   { icon: ShoppingBag, t: "coach.t3", b: "coach.b3" },
 ];
+/** The photo burger doesn't spin: the second card only teaches press-and-hold. */
+const FLAT_CARDS: Card[] = [CARDS[0]!, { icon: Hand, t: "coach.t2Flat", b: "coach.b2Flat" }, CARDS[2]!];
 
 /** First-run intro. `force` reopens it from the help button. */
-export function CoachIntro({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CoachIntro({ open, onClose, spins = true }: { open: boolean; onClose: () => void; spins?: boolean }) {
   const { t, num } = useT();
   const [i, setI] = useState(0);
   if (!open) return null;
-  const card = CARDS[i]!;
+  const cards = spins ? CARDS : FLAT_CARDS;
+  const card = cards[i]!;
   const Icon = card.icon;
-  const last = i === CARDS.length - 1;
+  const last = i === cards.length - 1;
   const close = () => {
     markSeen("intro");
     setI(0);
@@ -76,8 +80,8 @@ export function CoachIntro({ open, onClose }: { open: boolean; onClose: () => vo
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50" role="dialog" aria-modal="true" aria-labelledby="coach-title">
       <div className="byo-sheet-up mx-3 mb-[calc(var(--safe-bottom)+12px)] w-full max-w-[26rem] rounded-[30px] bg-paper p-5 shadow-2xl">
         <div className="flex items-center justify-between">
-          <div className="flex gap-1.5" aria-label={`${num(i + 1)} / ${num(CARDS.length)}`}>
-            {CARDS.map((_, k) => (
+          <div className="flex gap-1.5" aria-label={`${num(i + 1)} / ${num(cards.length)}`}>
+            {cards.map((_, k) => (
               <span key={k} className={`h-1.5 rounded-full transition-all duration-300 ${k === i ? "w-6 bg-brand" : "w-1.5 bg-ink/15"}`} />
             ))}
           </div>

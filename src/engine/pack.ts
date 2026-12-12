@@ -9,6 +9,11 @@ import { I18nText } from "./types";
 
 export const BurgerAsset = z.object({
   file: z.string(),
+  /**
+   * Optional half-size copy for small pictures. A raster `file` is 2x
+   * canvas_width wide; `file_sm` is 1x. Used through `srcSet`.
+   */
+  file_sm: z.string().optional(),
   height: z.number(),
   base: z.number(),
   stack_height: z.number(),
@@ -38,6 +43,11 @@ export const PackManifest = z.object({
   pack_id: z.string(),
   name: I18nText,
   version: z.number(),
+  /**
+   * "photo": real photos. The burger is drawn from them everywhere (no 3D
+   * models, which would look drawn next to the photos). Default "art".
+   */
+  style: z.enum(["art", "photo"]).optional(),
   canvas_width: z.number(),
   burger: z.record(z.string(), BurgerAsset),
   drink: z.record(z.string(), DrinkAsset),
@@ -60,6 +70,8 @@ export type AssetOverrides = Record<string, AssetOverride>;
 export interface ResolvedLayer extends BurgerAsset {
   key: string;
   url: string;
+  /** Set when the pack has a small copy: pair it with `sizes` (the CSS width). */
+  srcSet?: string;
 }
 
 export function packBaseUrl(packId: string): string {
@@ -90,7 +102,21 @@ export function resolveBurgerAsset(
     base: ov?.base ?? base.base,
     stack_height: ov?.stack_height ?? base.stack_height,
     url: ov?.url ?? packBaseUrl(manifest.pack_id) + base.file,
+    srcSet: ov?.url ? undefined : srcSetFor(manifest, base),
   };
+}
+
+function srcSetFor(manifest: PackManifest, meta: BurgerAsset): string | undefined {
+  if (!meta.file_sm) return undefined;
+  const b = packBaseUrl(manifest.pack_id);
+  return `${b}${meta.file_sm} ${manifest.canvas_width}w, ${b}${meta.file} ${manifest.canvas_width * 2}w`;
+}
+
+/** The `srcSet` for an asset's thumbnail (undefined when there is one size only). */
+export function assetSrcSet(manifest: PackManifest, key: string, overrides: AssetOverrides = {}): string | undefined {
+  if (overrides[key]) return undefined;
+  const meta = manifest.burger[key];
+  return meta ? srcSetFor(manifest, meta) : undefined;
 }
 
 /** Resolve any asset (burger or drink) to an image URL for thumbnails. */

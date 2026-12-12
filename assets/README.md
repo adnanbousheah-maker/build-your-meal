@@ -7,15 +7,18 @@ the pack. A restaurant can also override single keys with its own photos.
 
 ```
 assets/packs/
-  flat-warm/            ← placeholder pack for the demo (original SVG, ours to use)
+  photo/                ← the demo's pack: real-looking photos (AI-generated), "style": "photo"
     manifest.json
-    burger/*.svg
-    drink/*.svg
-  <next-pack>/          ← the real pack goes here, same keys, same manifest shape
+    burger/*.webp       ← 800 px wide; burger/sm/*.webp are the 400 px copies
+    presets/*.webp      ← the seed presets pre-composed (tools/compose_photo_presets.py)
+  studio/               ← hand-drawn SVG pack; the 3D models are made to match it
+  flat-warm/            ← first placeholder pack (original SVG, ours to use)
+  <next-pack>/          ← any other pack: same keys, same manifest shape
 ```
 
-> `flat-warm` is a **test pack**. It exists so the builder, stacking, training
-> and design can be built and tested now. It will be replaced.
+The photo pack is built from the raw photos in `tools/photo_src/` by
+`python3 tools/process_photo_pack.py tools/photo_src` (cut-out, levelling,
+geometry, small copies), then `python3 tools/compose_photo_presets.py`.
 
 ## Manifest contract (what every pack must provide)
 
@@ -23,12 +26,17 @@ Burger layers (side view, all layers share `canvas_width` = 400):
 
 | field | meaning |
 |---|---|
-| `file` | path inside the pack (SVG, PNG or WebP with transparency) |
+| `file` | path inside the pack (SVG, PNG or WebP with transparency); a raster file is 2× (800 px wide) |
+| `file_sm` | optional: the same picture at 1× (400 px wide), used for small pictures via `srcset` |
 | `height` | height of the layer's own canvas, in px at width 400 |
 | `base` | y inside the layer where it **rests** on the layer below |
 | `stack_height` | how far it raises the next layer (its visible thickness) |
 | `category` | bun_top, bun_bottom, protein, cheese, veg, sauce, extra, stage |
 | `name.ar` / `name.en` | display names |
+
+Pack-level `style`: `"photo"` for real photos. The app then draws the burger
+from the photos everywhere (no 3D models, which would look drawn next to
+them). Leave it out (or `"art"`) for drawn packs.
 
 Placement rule used by the engine: a layer is drawn so that its `base` line sits on
 the current stack level; the level then rises by `stack_height`. Drips, lettuce

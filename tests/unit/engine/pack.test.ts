@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assetUrl, packBaseUrl, resolveBurgerAsset } from "@/engine/pack";
+import { assetSrcSet, assetUrl, packBaseUrl, resolveBurgerAsset } from "@/engine/pack";
 import { manifest } from "../helpers";
 
 describe("asset resolution: key → override? → pack manifest → URL", () => {
@@ -28,5 +28,19 @@ describe("asset resolution: key → override? → pack manifest → URL", () => 
     });
     expect(resolveBurgerAsset(manifest, "nope")).toBeNull();
     expect(assetUrl(manifest, "nope")).toBeNull();
+  });
+
+  it("photo packs offer a half-size copy through srcSet; overrides and SVG packs don't", () => {
+    const photo = {
+      ...manifest,
+      pack_id: "photo",
+      burger: { ...manifest.burger, tomato: { ...manifest.burger.tomato!, file: "burger/tomato.webp", file_sm: "burger/sm/tomato.webp" } },
+    };
+    const want = "/packs/photo/burger/sm/tomato.webp 400w, /packs/photo/burger/tomato.webp 800w";
+    expect(resolveBurgerAsset(photo, "tomato")?.srcSet).toBe(want);
+    expect(assetSrcSet(photo, "tomato")).toBe(want);
+    expect(resolveBurgerAsset(photo, "tomato", { tomato: { url: "data:x" } })?.srcSet).toBeUndefined();
+    expect(assetSrcSet(photo, "tomato", { tomato: { url: "data:x" } })).toBeUndefined();
+    expect(resolveBurgerAsset(manifest, "patty_beef")?.srcSet).toBeUndefined();
   });
 });

@@ -471,6 +471,8 @@
     "b1": "Pick below and watch every layer land on your burger, the way it really looks.",
     "t2": "Spin it, see every side",
     "b2": "Drag the burger left and right. Press and hold any layer to take it off.",
+    "t2Flat": "Changed your mind?",
+    "b2Flat": "Press and hold any layer to take it off, or swap it from the options below.",
     "t3": "Price as you go",
     "b3": "Every pick shows its price. When you're done, one tap adds it to your cart.",
     "skip": "Skip",
