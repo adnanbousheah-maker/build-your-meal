@@ -218,7 +218,8 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
           : stepIdx === 0 && stackCount >= 2 && nextSeen === false
             ? "tipNext"
             : null;
-  const tipText = tipId ? t(`coach.${tipId}` as "coach.tipSpin") : "";
+  const bubbleId = tipId === "tipBun" ? null : tipId;
+  const tipText = bubbleId ? t(`coach.${bubbleId}` as "coach.tipSpin") : "";
 
   const tabsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -306,7 +307,7 @@ function BuilderScreen({ cat, builder }: { cat: Catalog; builder: BuilderT }) {
           </div>
         )}
         <div className="pointer-events-none absolute inset-x-3 bottom-12 z-30 flex justify-center">
-          <CoachTip id={tipId === "tipBun" ? null : tipId} text={tipText} />
+          <CoachTip id={bubbleId} text={tipText} />
         </div>
       </section>
       <CoachIntro open={introOpen} onClose={() => setHelpOpen(false)} />
