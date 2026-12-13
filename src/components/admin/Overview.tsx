@@ -40,7 +40,13 @@ export function Overview() {
   // Before the first order of the day the numbers come from the last day that had orders.
   const last = stats.lastDay;
   const shown = last ?? stats.today;
-  const lastName = last ? (dayNames[new Date(last.start + 12 * 3_600_000).getDay()] ?? "") : "";
+  // A weekday name is clear for the past week; older than that it needs the date.
+  const lastNoon = last ? new Date(last.start + 12 * 3_600_000) : null;
+  const lastName = !lastNoon
+    ? ""
+    : last!.daysAgo < 7
+      ? (dayNames[lastNoon.getDay()] ?? "")
+      : new Intl.DateTimeFormat(locale === "ar" ? "ar-JO-u-nu-arab" : "en-JO", { day: "numeric", month: "long" }).format(lastNoon);
   const yesterday = last?.daysAgo === 1;
   const pctText = (ratio: number) => `${ratio >= 0 ? "+" : "−"}${num(Math.abs(Math.round(ratio * 100)))}٪`.replace("٪", locale === "ar" ? "٪" : "%");
   const percent = (ratio: number) => `${num(Math.round(ratio * 100))}${locale === "ar" ? "٪" : "%"}`;

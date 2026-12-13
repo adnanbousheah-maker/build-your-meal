@@ -11,6 +11,8 @@ const cat = buildCatalog(seedData, manifest);
 const TZ = -180;
 const NOW = Date.UTC(2026, 11, 2, 18, 30);
 const opts = { seed: 7, now: NOW, tzOffsetMin: TZ };
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 
 describe("demo history", () => {
   const orders = generateOrders(cat, opts);
@@ -66,27 +68,72 @@ describe("demo history", () => {
     const MORNING = Date.UTC(2026, 11, 2, 6, 0);
     const today0 = localDayStart(MORNING, TZ);
     const morning = generateOrders(cat, { seed: 7, now: MORNING, tzOffsetMin: TZ });
+    const yesterday = morning.filter((o) => o.created_at >= today0 - DAY && o.created_at < today0);
+    const revenue = yesterday.reduce((n, o) => n + o.total, 0);
+    const lastAt = Math.max(...yesterday.map((o) => o.created_at));
+    expect(yesterday.length).toBeGreaterThan(40);
+
     const s = dashboardStats(cat, morning, MORNING, TZ);
     expect(s.today.orders).toBe(0);
-    expect(s.lastDay).not.toBeNull();
-    expect(s.lastDay!.start).toBe(today0 - 24 * 3_600_000);
-    expect(s.lastDay!.daysAgo).toBe(1);
-    expect(s.lastDay!.orders).toBe(morning.filter((o) => o.created_at >= today0 - 24 * 3_600_000 && o.created_at < today0).length);
-    expect(s.lastDay!.orders).toBeGreaterThan(40);
-    expect(s.lastDay!.avgTicket).toBeGreaterThan(3000);
-    expect(s.lastDay!.revenue).toBeGreaterThan(s.lastDay!.avgTicket);
-    expect(s.lastDay!.lastWeekOrders).toBeGreaterThan(0);
+    // That day's own numbers, to the unit: not the whole history's, not two days' worth.
+    const expected = {
+      start: today0 - DAY,
+      daysAgo: 1,
+      orders: yesterday.length,
+      revenue,
+      avgTicket: Math.round(revenue / yesterday.length),
+      lastWeekOrders: morning.filter((o) => o.created_at >= today0 - 8 * DAY && o.created_at <= lastAt - 7 * DAY).length,
+    };
+    expect(s.lastDay).toEqual(expected);
+    expect(expected.lastWeekOrders).toBeGreaterThan(40);
+    expect(expected.lastWeekOrders).not.toBe(expected.orders);
 
-    // History made three days ago and nothing since: the last day is that one, not yesterday.
-    const later = NOW + 3 * 24 * 3_600_000;
-    const stale = dashboardStats(cat, orders, later, TZ);
-    expect(stale.today.orders).toBe(0);
-    expect(stale.lastDay!.start).toBe(localDayStart(NOW, TZ));
-    expect(stale.lastDay!.daysAgo).toBe(3);
+    // An order stamped later than now (a clock that jumped) is neither today nor the last day.
+    const ahead = { ...morning.at(-1)!, id: "ahead", created_at: MORNING + HOUR };
+    expect(dashboardStats(cat, [...morning, ahead], MORNING, TZ).lastDay).toEqual(expected);
+    // An order at midnight sharp already belongs to today.
+    const midnight = dashboardStats(cat, [...morning, { ...morning.at(-1)!, id: "midnight", created_at: today0 }], MORNING, TZ);
+    expect(midnight.today.orders).toBe(1);
+    expect(midnight.lastDay).toBeNull();
 
     // Not needed once today has orders, and absent when there are none at all.
     expect(dashboardStats(cat, orders, NOW, TZ).lastDay).toBeNull();
     expect(dashboardStats(cat, [], NOW, TZ).lastDay).toBeNull();
+  });
+
+  it("compares a day that was cut short with the same hours a week before", () => {
+    // The history was made on Wednesday at 21:30 and stops there. Thursday 09:30: yesterday is a short day.
+    const wed0 = localDayStart(NOW, TZ);
+    const lastAt = orders.at(-1)!.created_at;
+    const s = dashboardStats(cat, orders, NOW + 12 * HOUR, TZ);
+    expect(s.lastDay!.daysAgo).toBe(1);
+    expect(s.lastDay!.orders).toBe(orders.filter((o) => o.created_at >= wed0).length);
+    const sameHours = orders.filter((o) => o.created_at >= wed0 - 7 * DAY && o.created_at <= lastAt - 7 * DAY).length;
+    const wholeDay = orders.filter((o) => o.created_at >= wed0 - 7 * DAY && o.created_at < wed0 - 6 * DAY).length;
+    expect(s.lastDay!.lastWeekOrders).toBe(sameHours);
+    // The busy late evening of the week before is left out, or the short day would look like a collapse.
+    expect(wholeDay - sameHours).toBeGreaterThan(10);
+    expect(Math.abs(s.lastDay!.orders / sameHours - 1)).toBeLessThan(0.35);
+  });
+
+  it("looks back from the last day with orders when the history is days or weeks old", () => {
+    const wed0 = localDayStart(NOW, TZ);
+    const after3 = dashboardStats(cat, orders, NOW + 3 * DAY, TZ);
+    expect(after3.today.orders).toBe(0);
+    expect(after3.lastDay).toMatchObject({ start: wed0, daysAgo: 3 });
+
+    // Twenty days on, the two-week window before today is empty: the averages use the last two weeks that have orders.
+    const after20 = dashboardStats(cat, orders, NOW + 20 * DAY, TZ);
+    expect(after20.lastDay).toMatchObject({ start: wed0, daysAgo: 20 });
+    const nextMorning = dashboardStats(cat, orders, wed0 + DAY + 9 * HOUR, TZ);
+    expect(nextMorning.avgTicket14).toBeGreaterThan(3000);
+    expect(nextMorning.peak).not.toBeNull();
+    expect(nextMorning.bestSellers.length).toBeGreaterThan(0);
+    expect(after20.avgTicket14).toBe(nextMorning.avgTicket14);
+    expect(after20.byHour).toEqual(nextMorning.byHour);
+    expect(after20.peak).toEqual(nextMorning.peak);
+    expect(after20.bestSellers).toEqual(nextMorning.bestSellers);
+    expect(after20.upsell).toEqual(nextMorning.upsell);
   });
 
   it("handles no orders and ignores cancelled ones", () => {

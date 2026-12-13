@@ -24,11 +24,12 @@ export interface DashboardStats {
   /** Same weekday last week, up to the same time of day. */
   lastWeek: { orders: number; avgTicket: number };
   /**
-   * The latest earlier day that had orders, as a whole day, with the order
-   * count of the same weekday a week before it (`daysAgo` 1 = yesterday).
-   * Only set while today has no orders yet (before opening, or the first
-   * visit in days), so the dashboard has real numbers to show instead of a
-   * row of zeros. Null otherwise.
+   * The latest earlier day that had orders (`daysAgo` 1 = yesterday), with
+   * the order count of the same weekday a week before it, up to the time of
+   * that day's last order: a day that was cut short is compared like with
+   * like. Only set while today has no orders yet (before opening, or the
+   * first visit in days), so the dashboard has real numbers to show instead
+   * of a row of zeros. Null otherwise.
    */
   lastDay: { start: number; daysAgo: number; orders: number; revenue: number; avgTicket: number; lastWeekOrders: number } | null;
   avgTicket14: number;
@@ -54,25 +55,28 @@ export function dashboardStats(cat: Catalog, all: readonly Order[], now: number,
   const today = orders.filter((o) => o.created_at >= today0 && o.created_at <= now);
   const lw0 = today0 - 7 * DAY;
   const lastWeek = orders.filter((o) => o.created_at >= lw0 && o.created_at <= lw0 + sinceMidnight);
-  const window = orders.filter((o) => o.created_at >= today0 - days * DAY && o.created_at < today0);
 
   let lastDay: DashboardStats["lastDay"] = null;
   if (!today.length) {
     const latest = orders.reduce((m, o) => (o.created_at < today0 && o.created_at > m ? o.created_at : m), -Infinity);
     if (Number.isFinite(latest)) {
       const start = localDayStart(latest, tzOffsetMin);
-      const inDay = (from: number) => orders.filter((o) => o.created_at >= from && o.created_at < from + DAY);
-      const day = inDay(start);
+      const day = orders.filter((o) => o.created_at >= start && o.created_at < start + DAY);
       lastDay = {
         start,
         daysAgo: Math.round((today0 - start) / DAY),
         orders: day.length,
         revenue: day.reduce((n, o) => n + o.total, 0),
         avgTicket: Math.round(avg(day.map((o) => o.total))),
-        lastWeekOrders: inDay(start - 7 * DAY).length,
+        lastWeekOrders: orders.filter((o) => o.created_at >= start - 7 * DAY && o.created_at <= latest - 7 * DAY).length,
       };
     }
   }
+  // The averages look back from today. When the newest orders are older than
+  // yesterday they look back from that last day instead, so a demo reopened
+  // weeks later still has a chart, best sellers and a two-week average.
+  const until = lastDay ? lastDay.start + DAY : today0;
+  const window = orders.filter((o) => o.created_at >= until - days * DAY && o.created_at < until);
 
   // Orders by local hour, averaged over the days that had orders.
   const counts = Array.from({ length: 24 }, () => 0);
