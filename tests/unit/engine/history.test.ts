@@ -61,6 +61,34 @@ describe("demo history", () => {
     expect(s.recent[0]!.created_at).toBeGreaterThanOrEqual(s.recent[1]!.created_at);
   });
 
+  it("reports the last day with orders while today has none yet", () => {
+    // 09:00 in Amman: the demo restaurant opens at noon, so today is still empty.
+    const MORNING = Date.UTC(2026, 11, 2, 6, 0);
+    const today0 = localDayStart(MORNING, TZ);
+    const morning = generateOrders(cat, { seed: 7, now: MORNING, tzOffsetMin: TZ });
+    const s = dashboardStats(cat, morning, MORNING, TZ);
+    expect(s.today.orders).toBe(0);
+    expect(s.lastDay).not.toBeNull();
+    expect(s.lastDay!.start).toBe(today0 - 24 * 3_600_000);
+    expect(s.lastDay!.daysAgo).toBe(1);
+    expect(s.lastDay!.orders).toBe(morning.filter((o) => o.created_at >= today0 - 24 * 3_600_000 && o.created_at < today0).length);
+    expect(s.lastDay!.orders).toBeGreaterThan(40);
+    expect(s.lastDay!.avgTicket).toBeGreaterThan(3000);
+    expect(s.lastDay!.revenue).toBeGreaterThan(s.lastDay!.avgTicket);
+    expect(s.lastDay!.lastWeekOrders).toBeGreaterThan(0);
+
+    // History made three days ago and nothing since: the last day is that one, not yesterday.
+    const later = NOW + 3 * 24 * 3_600_000;
+    const stale = dashboardStats(cat, orders, later, TZ);
+    expect(stale.today.orders).toBe(0);
+    expect(stale.lastDay!.start).toBe(localDayStart(NOW, TZ));
+    expect(stale.lastDay!.daysAgo).toBe(3);
+
+    // Not needed once today has orders, and absent when there are none at all.
+    expect(dashboardStats(cat, orders, NOW, TZ).lastDay).toBeNull();
+    expect(dashboardStats(cat, [], NOW, TZ).lastDay).toBeNull();
+  });
+
   it("handles no orders and ignores cancelled ones", () => {
     const empty = dashboardStats(cat, [], NOW, TZ);
     expect(empty).toMatchObject({ today: { orders: 0, avgTicket: 0 }, peak: null, doubleLift: 0, recent: [] });

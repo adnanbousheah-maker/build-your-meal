@@ -267,7 +267,9 @@ export function Stage(props: Props) {
       .filter(Boolean)
       .join(" · ") || t("order.emptyStage");
   return (
-    <div className={`relative ${props.className ?? ""}`} style={{ height: props.maxHeight }}>
+    // w-full: every child is absolute, so inside a centring flex row the box
+    // would otherwise collapse to zero width and the burger would hang off it.
+    <div className={`relative w-full ${props.className ?? ""}`} style={{ height: props.maxHeight }}>
       {!show3D && (
         <div className="absolute inset-0">
           <Stage2D {...props} className="size-full" />

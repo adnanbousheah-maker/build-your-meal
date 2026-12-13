@@ -23,6 +23,14 @@ export interface DashboardStats {
   today: { orders: number; revenue: number; avgTicket: number };
   /** Same weekday last week, up to the same time of day. */
   lastWeek: { orders: number; avgTicket: number };
+  /**
+   * The latest earlier day that had orders, as a whole day, with the order
+   * count of the same weekday a week before it (`daysAgo` 1 = yesterday).
+   * Only set while today has no orders yet (before opening, or the first
+   * visit in days), so the dashboard has real numbers to show instead of a
+   * row of zeros. Null otherwise.
+   */
+  lastDay: { start: number; daysAgo: number; orders: number; revenue: number; avgTicket: number; lastWeekOrders: number } | null;
   avgTicket14: number;
   /** Average orders per local hour over the past days (index 0–23). */
   byHour: number[];
@@ -47,6 +55,24 @@ export function dashboardStats(cat: Catalog, all: readonly Order[], now: number,
   const lw0 = today0 - 7 * DAY;
   const lastWeek = orders.filter((o) => o.created_at >= lw0 && o.created_at <= lw0 + sinceMidnight);
   const window = orders.filter((o) => o.created_at >= today0 - days * DAY && o.created_at < today0);
+
+  let lastDay: DashboardStats["lastDay"] = null;
+  if (!today.length) {
+    const latest = orders.reduce((m, o) => (o.created_at < today0 && o.created_at > m ? o.created_at : m), -Infinity);
+    if (Number.isFinite(latest)) {
+      const start = localDayStart(latest, tzOffsetMin);
+      const inDay = (from: number) => orders.filter((o) => o.created_at >= from && o.created_at < from + DAY);
+      const day = inDay(start);
+      lastDay = {
+        start,
+        daysAgo: Math.round((today0 - start) / DAY),
+        orders: day.length,
+        revenue: day.reduce((n, o) => n + o.total, 0),
+        avgTicket: Math.round(avg(day.map((o) => o.total))),
+        lastWeekOrders: inDay(start - 7 * DAY).length,
+      };
+    }
+  }
 
   // Orders by local hour, averaged over the days that had orders.
   const counts = Array.from({ length: 24 }, () => 0);
@@ -121,6 +147,7 @@ export function dashboardStats(cat: Catalog, all: readonly Order[], now: number,
       avgTicket: Math.round(avg(today.map((o) => o.total))),
     },
     lastWeek: { orders: lastWeek.length, avgTicket: Math.round(avg(lastWeek.map((o) => o.total))) },
+    lastDay,
     avgTicket14: Math.round(avg(window.map((o) => o.total))),
     byHour,
     peak,

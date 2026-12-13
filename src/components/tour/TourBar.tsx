@@ -21,7 +21,14 @@ export function TourBar() {
     const next = TOUR_STEPS[to];
     if (!next) return;
     go(to);
-    router.push(next.route);
+    // Same page, other section (dashboard → brand): the dashboard reads its
+    // section from the hash and hears only `hashchange`. A router push changes
+    // the address with history.pushState, which fires nothing, so the section
+    // would not open. Setting the hash natively does fire it.
+    const [path, hash = ""] = next.route.split("#");
+    const here = window.location.pathname.replace(/\/?$/, "/");
+    if (here === path) window.location.hash = hash;
+    else router.push(next.route);
   };
 
   if (collapsed) {

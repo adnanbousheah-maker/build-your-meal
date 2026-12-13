@@ -35,19 +35,29 @@ export function Overview() {
   if (!cat || !stats) return null;
   const training = cat.data.training;
 
-  const dayName = t("admin.dayNames").split(",")[new Date(now).getDay()] ?? "";
+  const dayNames = t("admin.dayNames").split(",");
+  const dayName = dayNames[new Date(now).getDay()] ?? "";
+  // Before the first order of the day the numbers come from the last day that had orders.
+  const last = stats.lastDay;
+  const shown = last ?? stats.today;
+  const lastName = last ? (dayNames[new Date(last.start + 12 * 3_600_000).getDay()] ?? "") : "";
+  const yesterday = last?.daysAgo === 1;
   const pctText = (ratio: number) => `${ratio >= 0 ? "+" : "−"}${num(Math.abs(Math.round(ratio * 100)))}٪`.replace("٪", locale === "ar" ? "٪" : "%");
   const percent = (ratio: number) => `${num(Math.round(ratio * 100))}${locale === "ar" ? "٪" : "%"}`;
 
-  const headline =
-    stats.today.orders === 0
+  const headline = last
+    ? yesterday
+      ? t("admin.headlineYesterday")
+      : t("admin.headlineLastDay", { day: lastName })
+    : stats.today.orders === 0
       ? t("admin.headlineEmpty")
       : stats.doubleLift > 0.05
         ? t("admin.headline", { n: stats.today.orders, name: t("admin.double"), p: Math.round(stats.doubleLift * 100) })
         : t("admin.headlineQuiet", { n: stats.today.orders });
 
-  const ordersDelta = stats.lastWeek.orders ? stats.today.orders / stats.lastWeek.orders - 1 : 0;
-  const ticketDelta = stats.today.avgTicket - stats.avgTicket14;
+  const weekAgoOrders = last ? last.lastWeekOrders : stats.lastWeek.orders;
+  const ordersDelta = weekAgoOrders ? shown.orders / weekAgoOrders - 1 : 0;
+  const ticketDelta = shown.orders ? shown.avgTicket - stats.avgTicket14 : 0;
   const staffPct = ready.length ? Math.round(ready.reduce((n, x) => n + x.r.percent, 0) / ready.length) : 0;
   // The recipe most staff still haven't mastered.
   const gaps = new Map<string, number>();
@@ -79,14 +89,14 @@ export function Overview() {
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi
-          label={t("admin.ordersToday")}
-          value={num(stats.today.orders)}
-          note={stats.lastWeek.orders ? t("admin.vsLastWeek", { p: pctText(ordersDelta) }) : money(stats.today.revenue)}
+          label={last ? (yesterday ? t("admin.ordersYesterday") : t("admin.ordersOn", { day: lastName })) : t("admin.ordersToday")}
+          value={num(shown.orders)}
+          note={weekAgoOrders ? t("admin.vsLastWeek", { p: pctText(ordersDelta) }) : money(shown.revenue)}
           up={ordersDelta >= 0}
         />
         <Kpi
           label={t("admin.avgTicket")}
-          value={money(stats.today.avgTicket, { symbol: false })}
+          value={money(shown.avgTicket, { symbol: false })}
           note={t("admin.vsAvg", { p: money(ticketDelta, { sign: true }) })}
           up={ticketDelta >= 0}
         />
@@ -261,7 +271,8 @@ export function Overview() {
           <div className="mt-4 flex items-center gap-2 rounded-2xl bg-brand-soft p-3 text-sm">
             <ChefHat size={18} className="text-brand-text" aria-hidden="true" />
             <span>
-              {t("admin.revenue")}: <b>{money(stats.today.revenue)}</b>
+              {last ? (yesterday ? t("admin.revenueYesterday") : t("admin.revenueOn", { day: lastName })) : t("admin.revenue")}:{" "}
+              <b>{money(shown.revenue)}</b>
             </span>
           </div>
         </Panel>
