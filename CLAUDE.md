@@ -62,7 +62,9 @@ animations/animations.css   CSS motion library (byo-* classes)
   Its manifest says `"style": "photo"`, so `useWant3D` is false everywhere:
   the stage, cards, menu and cart all draw the photo layers (`Stage2D`,
   `BurgerStack2D`, `IngredientArt`) and three.js is never fetched
-  (`useBoot3D(enabled)`). Picking the `studio` pack in the dashboard brings 3D back.
+  (`useBoot3D(enabled)`). Data that says `asset_pack: "studio"` gets 3D back,
+  but the dashboard has no pack picker yet: today that means editing an
+  exported file (see `docs/MASTER_PLAN.md`, item A1).
 - To change a photo: replace `tools/photo_src/<key>.jpg` (flat white or grey
   background, same camera and light as the others), then run
   `python3 tools/process_photo_pack.py tools/photo_src` and
